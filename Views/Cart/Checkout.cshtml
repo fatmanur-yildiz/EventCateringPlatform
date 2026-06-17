@@ -1,0 +1,128 @@
+@model Catering.Mvc.Models.ViewModels.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Payment Simulation</h1>
+            <p class="stack-form-subtitle">
+                Agreement approved. Review your order summary and complete the simulated payment.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Cart" asp-action="Index">My Cart</a>
+            <span>/</span>
+            <span>Checkout</span>
+        </div>
+    </div>
+
+    <div class="checkout-grid">
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">Payment Information</h2>
+
+            <form asp-controller="Cart" asp-action="Checkout" method="post">
+                <div asp-validation-summary="ModelOnly" class="stack-delete-warning"></div>
+
+                <div class="stack-field">
+                    <label asp-for="CardHolderName" class="stack-label">Card Holder Name</label>
+                    <input asp-for="CardHolderName" class="stack-input" placeholder="Fatma Nur Yıldız" />
+                    <span asp-validation-for="CardHolderName" class="text-danger"></span>
+                </div>
+
+                <div class="stack-field">
+                    <label asp-for="CardNumber" class="stack-label">Card Number</label>
+                    <input asp-for="CardNumber" class="stack-input" placeholder="1111222233334444" />
+                    <span asp-validation-for="CardNumber" class="text-danger"></span>
+                </div>
+
+                <div class="checkout-card-row">
+                    <div class="stack-field">
+                        <label asp-for="ExpiryMonth" class="stack-label">Expiry Month</label>
+                        <input asp-for="ExpiryMonth" type="number" min="1" max="12" class="stack-input" placeholder="12" />
+                        <span asp-validation-for="ExpiryMonth" class="text-danger"></span>
+                    </div>
+
+                    <div class="stack-field">
+                        <label asp-for="ExpiryYear" class="stack-label">Expiry Year</label>
+                        <input asp-for="ExpiryYear" type="number" min="2026" max="2100" class="stack-input" placeholder="2028" />
+                        <span asp-validation-for="ExpiryYear" class="text-danger"></span>
+                    </div>
+
+                    <div class="stack-field">
+                        <label asp-for="CVV" class="stack-label">CVV</label>
+                        <input asp-for="CVV" class="stack-input" placeholder="123" />
+                        <span asp-validation-for="CVV" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="checkout-note">
+                    This is a simulated payment page. Real payment systems are not used.
+                </div>
+
+                <div class="stack-actions">
+                    <a asp-controller="Cart" asp-action="Index" class="stack-btn stack-btn-secondary">
+                        Back to Cart
+                    </a>
+
+                    <button type="submit" class="stack-btn stack-btn-primary">
+                        Pay and Complete Order
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">Order Summary</h2>
+
+            @foreach (var item in Model.Cart.Items)
+            {
+                <div class="checkout-summary-item">
+                    <div>
+                        <h3 class="checkout-item-title">@item.MenuItemName</h3>
+                        <p class="custom-mini-text mb-1">
+                            Quantity: <strong>@item.Quantity</strong>
+                        </p>
+
+                        @if (item.SelectedCustomizations.Any())
+                        {
+                            <ul class="checkout-custom-list">
+                                @foreach (var customization in item.SelectedCustomizations)
+                                {
+                                    <li>
+                                        @customization.GroupName:
+@customization.OptionName
+
+@if (customization.GroupType == "Addition" && customization.Quantity > 1)
+{
+    <span>x @customization.Quantity</span>
+}
+
+@if (customization.AdditionalPrice > 0)
+{
+    <span>(+@customization.LineAdditionalPrice.ToString("0.00") TL)</span>
+}
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+
+                    <strong>@item.LineTotal.ToString("0.00") TL</strong>
+                </div>
+            }
+
+            <div class="checkout-total-box">
+                <span>Grand Total</span>
+                <strong>@Model.Cart.GrandTotal.ToString("0.00") TL</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

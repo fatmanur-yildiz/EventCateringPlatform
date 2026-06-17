@@ -1,0 +1,143 @@
+@model Catering.Mvc.Models.Order
+
+@{
+    ViewData["Title"] = "Order Completed";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Order Completed</h1>
+            <p class="stack-form-subtitle">
+                Your catering order has been completed and saved successfully.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Menu" asp-action="Index">Browse Packages</a>
+            <span>/</span>
+            <span>Order Completed</span>
+        </div>
+    </div>
+
+    <div class="stack-form-card">
+        <div class="order-success-box">
+            <div class="order-success-icon">✓</div>
+
+            <div>
+                <h2 class="stack-section-title mb-1">Thank you for your order!</h2>
+                <p class="custom-mini-text mb-0">
+                    Order #@Model.Id was created on @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm").
+                </p>
+            </div>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="order-completed-meta">
+            <p><strong>Status:</strong> @Model.Status</p>
+            <p><strong>Total Price:</strong> @Model.TotalPrice.ToString("0.00") TL</p>
+            <p><strong>Agreement Approved:</strong> @(Model.AgreementAccepted ? "Yes" : "No")</p>
+
+            @if (Model.AgreementAcceptedAt.HasValue)
+            {
+                <p><strong>Agreement Date:</strong> @Model.AgreementAcceptedAt.Value.ToString("dd.MM.yyyy HH:mm")</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AgreementApprovalCode))
+            {
+                <p><strong>Agreement Code:</strong> @Model.AgreementApprovalCode</p>
+            }
+        </div>
+
+        <div class="stack-actions mt-4">
+            <a asp-controller="Document"
+               asp-action="ReceiptPdf"
+               asp-route-id="@Model.Id"
+               target="_blank"
+               class="stack-btn stack-btn-secondary">
+                Download Receipt PDF
+            </a>
+
+            <a asp-controller="Document"
+               asp-action="AgreementPdf"
+               asp-route-id="@Model.Id"
+               target="_blank"
+               class="stack-btn stack-btn-primary">
+                Download Agreement PDF
+            </a>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <h2 class="stack-section-title mt-4">Order Items</h2>
+
+        @foreach (var item in Model.OrderItems)
+        {
+            <div class="custom-group-block">
+                <h3 class="custom-group-title">@item.MenuItemName</h3>
+
+                <p class="custom-group-meta mb-1">
+                    <strong>Base Price:</strong> @item.BasePrice.ToString("0.00") TL
+                </p>
+
+                <p class="custom-group-meta mb-1">
+                    <strong>Guest Count:</strong> @item.Quantity
+                </p>
+
+                <p class="custom-group-meta mb-1">
+                    <strong>Unit Total:</strong> @item.UnitTotal.ToString("0.00") TL
+                </p>
+
+                <p class="custom-group-meta mb-3">
+                    <strong>Line Total:</strong> @item.LineTotal.ToString("0.00") TL
+                </p>
+
+                @if (item.SelectedCustomizations != null && item.SelectedCustomizations.Any())
+                {
+                    <div class="checkout-custom-list">
+                        <strong>Selected Customizations:</strong>
+
+                        <ul>
+                            @foreach (var customization in item.SelectedCustomizations)
+                            {
+                                <li>
+                                    @customization.GroupName:
+                                    @customization.OptionName
+
+                                    @if (customization.GroupType == "Addition" && customization.Quantity > 1)
+                                    {
+                                        <span>x @customization.Quantity</span>
+                                    }
+
+                                    @if (customization.AdditionalPrice > 0)
+                                    {
+                                        <span>
+                                            (+@((customization.AdditionalPrice * customization.Quantity).ToString("0.00")) TL)
+                                        </span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <p class="custom-group-meta mb-0">
+                        No customization selected.
+                    </p>
+                }
+            </div>
+        }
+
+        <div class="stack-actions">
+            <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-primary">
+                Browse More Packages
+            </a>
+
+            <a asp-controller="Dashboard" asp-action="User" class="stack-btn stack-btn-secondary">
+                Go to My Panel
+            </a>
+        </div>
+    </div>
+</div>

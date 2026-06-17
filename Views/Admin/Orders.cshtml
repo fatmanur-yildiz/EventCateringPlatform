@@ -1,0 +1,181 @@
+@model Catering.Mvc.Models.ViewModels.PaginatedList<Catering.Mvc.Models.Order>
+
+@{
+    ViewData["Title"] = "Orders";
+
+    var userEmail = ViewData["UserEmail"] as string;
+    var catererName = ViewData["CatererName"] as string;
+    var startDate = ViewData["StartDate"] as string;
+    var endDate = ViewData["EndDate"] as string;
+    var status = ViewData["Status"] as string;
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Orders</h1>
+            <p class="stack-form-subtitle">
+                Review all customer orders with package, caterer, event type, total price and order status.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+            <span>/</span>
+            <span>Orders</span>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="Admin" asp-action="Orders" class="nearby-filter-card">
+        <div class="stack-field">
+            <label class="stack-label">User Email</label>
+            <input class="stack-input" type="text" name="userEmail" value="@userEmail" placeholder="Search customer email..." />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Caterer</label>
+            <input class="stack-input" type="text" name="catererName" value="@catererName" placeholder="Search caterer name..." />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Status</label>
+            <select class="stack-input" name="status">
+                <option value="">All Status</option>
+                <option value="Pending" selected="@(status == "Pending")">Pending</option>
+                <option value="Completed" selected="@(status == "Completed")">Completed</option>
+                <option value="Cancelled" selected="@(status == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Start Date</label>
+            <input class="stack-input" type="date" name="startDate" value="@startDate" />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">End Date</label>
+            <input class="stack-input" type="date" name="endDate" value="@endDate" />
+        </div>
+
+        <div class="nearby-actions">
+            <button type="submit" class="stack-btn stack-btn-primary">Search</button>
+
+            <a asp-controller="Admin" asp-action="Orders" class="stack-btn stack-btn-secondary">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <div class="soft-table admin-wide-table">
+        <table class="table table-bordered table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Caterer</th>
+                    <th>Package</th>
+                    <th>Event Type</th>
+                    <th>Total Price</th>
+                    <th>Order Status</th>
+                    <th>Payment Status</th>
+                    <th>Created Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="9">No orders found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var order in Model.Items)
+                    {
+                        var firstItem = order.OrderItems.FirstOrDefault();
+                        var package = firstItem?.MenuItem;
+                        var catererProfile = package?.User?.CatererProfile;
+
+                        <tr>
+                            <td>#@order.Id</td>
+
+                            <td>
+                                <strong>@(order.User?.FullName ?? "-")</strong>
+                                <div class="custom-mini-text">@order.User?.Email</div>
+                            </td>
+
+                            <td>@(catererProfile?.CompanyName ?? package?.User?.Email ?? "-")</td>
+
+                            <td>@(package?.Name ?? "-")</td>
+
+                            <td>@(package?.EventType ?? "-")</td>
+
+                            <td>@order.TotalPrice.ToString("0.00") TL</td>
+
+                            <td>@order.Status</td>
+
+                            <td>Simulated / Paid</td>
+
+                            <td>@order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="eatopia-pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   asp-route-userEmail="@userEmail"
+                   asp-route-catererName="@catererName"
+                   asp-route-startDate="@startDate"
+                   asp-route-endDate="@endDate"
+                   asp-route-status="@status"
+                   asp-route-page="@(Model.PageIndex - 1)">
+                    Previous
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == Model.PageIndex)
+                {
+                    <span class="active-page">@i</span>
+                }
+                else
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Orders"
+                       asp-route-userEmail="@userEmail"
+                       asp-route-catererName="@catererName"
+                       asp-route-startDate="@startDate"
+                       asp-route-endDate="@endDate"
+                       asp-route-status="@status"
+                       asp-route-page="@i">
+                        @i
+                    </a>
+                }
+            }
+
+            @if (Model.HasNextPage)
+            {
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   asp-route-userEmail="@userEmail"
+                   asp-route-catererName="@catererName"
+                   asp-route-startDate="@startDate"
+                   asp-route-endDate="@endDate"
+                   asp-route-status="@status"
+                   asp-route-page="@(Model.PageIndex + 1)">
+                    Next
+                </a>
+            }
+        </div>
+    }
+</div>

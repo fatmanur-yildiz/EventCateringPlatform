@@ -1,0 +1,250 @@
+@using Catering.Mvc.Data
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Context
+
+@{
+    ViewData["Title"] = "Admin Home";
+
+    var totalUsers = await Context.Users.CountAsync();
+    var totalCaterers = await Context.CatererProfiles.CountAsync(c => !c.IsDeleted);
+    var totalPackages = await Context.MenuItems.CountAsync(m => !m.IsDeleted);
+    var totalOrders = await Context.Orders.CountAsync();
+
+    var completedOrders = await Context.Orders.CountAsync(o => o.Status == "Completed");
+    var pendingOrders = await Context.Orders.CountAsync(o => o.Status == "Pending");
+
+    decimal totalRevenue = 0;
+
+    try
+    {
+        totalRevenue = await Context.Orders.SumAsync(o => o.TotalPrice);
+    }
+    catch
+    {
+        totalRevenue = 0;
+    }
+
+    double averageRating = 0;
+
+    try
+    {
+        var ratingCount = await Context.MenuItemRatings.CountAsync();
+
+        if (ratingCount > 0)
+        {
+            averageRating = await Context.MenuItemRatings.AverageAsync(r => r.Score);
+        }
+    }
+    catch
+    {
+        averageRating = 0;
+    }
+
+    var recentOrders = await Context.Orders
+        .OrderByDescending(o => o.CreatedAt)
+        .Take(5)
+        .ToListAsync();
+
+    var recentLogs = await Context.SystemLogs
+        .OrderByDescending(l => l.CreatedAt)
+        .Take(5)
+        .ToListAsync();
+}
+
+<div class="admin-home-page">
+    <section class="admin-hero-card">
+        <div>
+            <p class="auth-side-mini">Admin Workspace</p>
+
+            <h1>
+                Welcome back,<br />
+                <span>Eatopia Admin</span>
+            </h1>
+
+            <p>
+                Monitor users, caterers, orders, payments, ratings, logs and platform activity
+                from one central administration area.
+            </p>
+        </div>
+
+        <div class="admin-hero-note">
+            <span>System Overview</span>
+            <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong>
+            <p>
+                Review platform activity, follow recent orders and keep important system data under control.
+            </p>
+        </div>
+    </section>
+
+    <section class="admin-stat-grid">
+        <div class="admin-stat-card">
+            <span>Total Users</span>
+            <strong>@totalUsers</strong>
+            <p>Registered platform accounts</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Total Caterers</span>
+            <strong>@totalCaterers</strong>
+            <p>Active catering companies</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Total Packages</span>
+            <strong>@totalPackages</strong>
+            <p>Visible event packages</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Total Orders</span>
+            <strong>@totalOrders</strong>
+            <p>All customer orders</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Completed Orders</span>
+            <strong>@completedOrders</strong>
+            <p>Successfully completed orders</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Pending Orders</span>
+            <strong>@pendingOrders</strong>
+            <p>Orders waiting for process</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Simulated Revenue</span>
+            <strong>@totalRevenue.ToString("0.00") TL</strong>
+            <p>Total order amount</p>
+        </div>
+
+        <div class="admin-stat-card">
+            <span>Average Rating</span>
+            <strong>@averageRating.ToString("0.0")</strong>
+            <p>Average package rating</p>
+        </div>
+    </section>
+
+    <section class="admin-management-grid">
+        <a asp-controller="Admin" asp-action="Users" class="admin-action-card">
+            <div class="feature-icon">👥</div>
+            <h3>Users</h3>
+            <p>Review registered users, roles, account status and order activity.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Caterers" class="admin-action-card">
+            <div class="feature-icon">🏢</div>
+            <h3>Caterers</h3>
+            <p>View catering companies, districts, contact details and service areas.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Packages" class="admin-action-card">
+            <div class="feature-icon">🍽️</div>
+            <h3>Packages</h3>
+            <p>Inspect event packages, prices, images, ratings and active/deleted status.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Orders" class="admin-action-card">
+            <div class="feature-icon">📦</div>
+            <h3>Orders</h3>
+            <p>Follow all orders, customer details, caterer details and payment status.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Payments" class="admin-action-card">
+            <div class="feature-icon">💳</div>
+            <h3>Payments</h3>
+            <p>Review simulated payment records with masked card information.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Ratings" class="admin-action-card">
+            <div class="feature-icon">⭐</div>
+            <h3>Ratings & Comments</h3>
+            <p>Monitor package ratings, caterer ratings and customer feedback.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="Logs" class="admin-action-card">
+            <div class="feature-icon">🧾</div>
+            <h3>Logs</h3>
+            <p>Inspect login attempts, orders, payments, emails, errors and admin actions.</p>
+        </a>
+
+        <a asp-controller="Admin" asp-action="LiveCalls" class="admin-action-card">
+            <div class="feature-icon">📞</div>
+            <h3>Live Calls</h3>
+            <p>View live communication records between customers and caterers.</p>
+        </a>
+    </section>
+
+    <section class="admin-bottom-grid">
+        <div class="admin-table-card">
+            <div class="admin-card-header">
+                <h2>Recent Orders</h2>
+                <a asp-controller="Admin" asp-action="Orders">View all</a>
+            </div>
+
+            @if (!recentOrders.Any())
+            {
+                <p class="custom-mini-text">No recent orders found.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in recentOrders)
+                        {
+                            <tr>
+                                <td>#@order.Id</td>
+                                <td>@order.Status</td>
+                                <td>@order.TotalPrice.ToString("0.00") TL</td>
+                                <td>@order.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="admin-table-card">
+            <div class="admin-card-header">
+                <h2>Recent Logs</h2>
+                <a asp-controller="Admin" asp-action="Logs">View all</a>
+            </div>
+
+            @if (!recentLogs.Any())
+            {
+                <p class="custom-mini-text">No recent logs found.</p>
+            }
+            else
+            {
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in recentLogs)
+                        {
+                            <tr>
+                                <td>@log.LogType</td>
+                                <td>@log.Message</td>
+                                <td>@log.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+</div>

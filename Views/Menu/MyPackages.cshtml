@@ -1,0 +1,113 @@
+@model IEnumerable<Catering.Mvc.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "My Packages";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">My Catering Packages</h1>
+            <p class="stack-form-subtitle">
+                Manage the event catering packages you offer to customers.
+            </p>
+        </div>
+
+        <a asp-controller="Menu" asp-action="Create" class="stack-btn stack-btn-primary">
+            Create Catering Package
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">No catering packages yet</h2>
+            <p class="custom-mini-text">
+                You have not created any event catering packages yet. Start by creating packages for weddings,
+                conferences, cocktails, corporate events or private celebrations.
+            </p>
+
+            <div class="stack-actions">
+                <a asp-controller="Menu" asp-action="Create" class="stack-btn stack-btn-primary">
+                    Create First Package
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="soft-table">
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Package</th>
+                        <th>Event Type</th>
+                        <th>Price / Guest</th>
+                        <th>Guest Range</th>
+                        <th>Description</th>
+                        <th style="width: 230px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td style="width: 140px;">
+                                @if (!string.IsNullOrEmpty(item.ImagePath))
+                                {
+                                    <img src="@item.ImagePath"
+                                         alt="@item.Name"
+                                         style="width:120px; height:90px; object-fit:cover; border-radius:12px;" />
+                                }
+                                else
+                                {
+                                    <span>No Image</span>
+                                }
+                            </td>
+
+                            <td>
+                                <strong>@item.Name</strong>
+                                <div class="custom-mini-text">@item.PackageCategory</div>
+                            </td>
+
+                            <td>@item.EventType</td>
+
+                            <td>@item.Price.ToString("0.00") TL</td>
+
+                            <td>@item.MinimumGuestCount - @item.MaximumGuestCount guests</td>
+
+                            <td>@item.Description</td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-controller="Menu"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       class="stack-btn stack-btn-secondary custom-tiny-btn">
+                                        Edit
+                                    </a>
+
+                                    <a asp-controller="Customization"
+                                       asp-action="Manage"
+                                       asp-route-id="@item.Id"
+                                       class="stack-btn stack-btn-primary custom-tiny-btn">
+                                        Package Options
+                                    </a>
+
+                                    <a asp-controller="Menu"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="stack-btn stack-delete-btn custom-tiny-btn">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

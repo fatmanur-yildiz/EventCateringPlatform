@@ -1,0 +1,107 @@
+@model IEnumerable<Catering.Mvc.Models.MenuItem>
+@using Microsoft.AspNetCore.Identity
+@using Catering.Mvc.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Caterer Home";
+
+    var currentUser = await UserManager.GetUserAsync(User);
+
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser.FullName
+        : User.Identity?.Name;
+
+    var packageCount = Model?.Count() ?? 0;
+}
+
+<div class="caretaker-home-page">
+    <section class="caretaker-hero-card">
+        <div class="caretaker-hero-left">
+            <p class="auth-side-mini">Caterer Workspace</p>
+
+            <h1>
+                Welcome back,<br />
+                <span>@displayName</span>
+            </h1>
+
+            <p>
+                Manage your catering packages, follow incoming customer interest,
+                and prepare your event services for weddings, cocktails, conferences and organizations.
+            </p>
+
+            <div class="hero-buttons">
+                <a asp-controller="Menu" asp-action="Create" class="primary-btn">
+                    Create Package
+                </a>
+
+                <a asp-controller="Menu" asp-action="MyPackages" class="secondary-btn">
+                    My Packages
+                </a>
+            </div>
+        </div>
+
+        <div class="caretaker-hero-right">
+            <div class="caretaker-stat-card">
+                <span>Active Packages</span>
+                <strong>@packageCount</strong>
+                <p>Packages currently offered to customers.</p>
+            </div>
+
+            <div class="caretaker-stat-card soft-alert-card">
+                <span>Order Notifications</span>
+                <strong>Live</strong>
+                <p>Check incoming orders and live call requests from customers.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="caretaker-dashboard-grid">
+        <a asp-controller="LiveCall" asp-action="ReceivedOrders" class="caretaker-action-card">
+            <div class="feature-icon">📞</div>
+            <h3>Received Orders & Live Calls</h3>
+            <p>
+                View customers who selected your packages and follow live communication requests.
+            </p>
+        </a>
+
+        <a asp-controller="Menu" asp-action="Create" class="caretaker-action-card">
+            <div class="feature-icon">🍽️</div>
+            <h3>Create Catering Package</h3>
+            <p>
+                Add a new event catering package with price, guest range, event type and service details.
+            </p>
+        </a>
+
+        <a asp-controller="Menu" asp-action="MyPackages" class="caretaker-action-card">
+            <div class="feature-icon">📦</div>
+            <h3>Manage My Packages</h3>
+            <p>
+                Edit, delete or update the package options shown to customers.
+            </p>
+        </a>
+
+        <a asp-controller="CatererProfile" asp-action="MyProfile" class="caretaker-action-card">
+            <div class="feature-icon">🏢</div>
+            <h3>Company Profile</h3>
+            <p>
+                Review your company information, district, contact details and service area.
+            </p>
+        </a>
+    </section>
+
+    <section class="caretaker-notification-card">
+        <div>
+            <p class="auth-side-mini">Activity Overview</p>
+            <h2>Stay ready for the next event request</h2>
+            <p>
+                Customers can discover your catering packages, compare prices, check service details
+                and contact you after placing an event order.
+            </p>
+        </div>
+
+        <a asp-controller="LiveCall" asp-action="ReceivedOrders" class="stack-btn stack-btn-primary">
+            Open Live Calls
+        </a>
+    </section>
+</div>

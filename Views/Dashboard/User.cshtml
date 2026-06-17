@@ -1,0 +1,115 @@
+@using Microsoft.AspNetCore.Identity
+@using Catering.Mvc.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "User Home";
+
+    var currentUser = await UserManager.GetUserAsync(User);
+
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+        ? currentUser.FullName
+        : User.Identity?.Name;
+}
+
+<section class="hero-section user-home-hero">
+    <div class="hero-left">
+
+        <div class="user-welcome-text">
+    <h2>Welcome back, @displayName</h2>
+    <p>Plan your next event with trusted caterers near you.</p>
+</div>
+
+<h1>
+    A utopia <br />
+    <span class="accent">of flavor</span>
+</h1>
+
+<p>
+    Bring quality and taste to your weddings, cocktail receptions, and special events
+    with our expert caterers.
+</p>
+
+        <div class="hero-buttons">
+            <a asp-controller="Menu" asp-action="Index" class="primary-btn">
+                Event Packages
+            </a>
+
+            <a asp-controller="Cart" asp-action="MyOrders" class="secondary-btn">
+                My Orders
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <div class="hero-circle animated-hero-circle">
+            <video autoplay muted loop playsinline preload="metadata" class="hero-video">
+                <source src="/videos/catering-hero.mp4" type="video/mp4" />
+            </video>
+        </div>
+    </div>
+</section>
+
+<section class="eatopia-moving-services">
+    <div class="eatopia-moving-services-mask">
+        <div class="eatopia-moving-services-track">
+            <span>Wedding</span>
+            <span>Cocktail</span>
+            <span>Engagement</span>
+            <span>Corporate Event</span>
+            <span>Conference</span>
+            <span>Coffee Break</span>
+            <span>Concert</span>
+            <span>Brunch</span>
+            <span>Gala Dinner</span>
+
+            <span>Wedding</span>
+            <span>Cocktail</span>
+            <span>Engagement</span>
+            <span>Corporate Event</span>
+            <span>Conference</span>
+            <span>Coffee Break</span>
+            <span>Concert</span>
+            <span>Brunch</span>
+            <span>Gala Dinner</span>
+        </div>
+    </div>
+</section>
+
+<section class="featured-section">
+    <h2 class="featured-title">Plan Your Event with Eatopia Catering</h2>
+
+    <div class="featured-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h3>Event Packages</h3>
+            <p>
+                Browse catering packages prepared for weddings, cocktails, conferences, and special events.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🛒</div>
+            <h3>Event Cart</h3>
+            <p>
+                Review selected packages, guest count, and event options before completing your order.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>My Orders</h3>
+            <p>
+                View your completed orders, agreement approvals, receipt PDFs, and order details.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">👤</div>
+            <h3>My Account</h3>
+            <p>
+                Manage your account information, email, password, and personal settings securely.
+            </p>
+        </div>
+    </div>
+</section>

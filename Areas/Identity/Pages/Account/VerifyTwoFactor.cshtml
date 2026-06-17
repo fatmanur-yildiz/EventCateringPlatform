@@ -1,0 +1,109 @@
+@page
+@model Catering.Mvc.Areas.Identity.Pages.Account.VerifyTwoFactorModel
+
+@{
+    ViewData["Title"] = "Two-Factor Verification";
+}
+
+<div class="eatopia-auth-shell">
+    <div class="eatopia-auth-grid login-mode">
+
+        <div class="eatopia-auth-side side-soft">
+            <div class="auth-side-inner">
+                <p class="auth-side-mini">Email Verification</p>
+                <h2 class="auth-side-title">Check Your Email</h2>
+                <p class="auth-side-text">
+                    We sent a 6-digit verification code to your email address.
+                    Enter the code before the countdown expires.
+                </p>
+
+                <div class="auth-side-switch">
+                    <span>Code expires in</span>
+                    <strong id="twoFactorTimer">03:00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="eatopia-auth-panel side-main">
+            <div class="auth-panel-inner">
+                <h1 class="auth-panel-title">Verify Login</h1>
+
+                <div class="two-factor-timer-box">
+                    <span>Remaining Time</span>
+                    <strong id="twoFactorTimerMain">03:00</strong>
+                </div>
+
+                <form method="post" class="eatopia-auth-form" id="twoFactorForm">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.Code" class="eatopia-auth-label">Verification Code</label>
+                        <input asp-for="Input.Code"
+                               class="eatopia-auth-input verification-code-input"
+                               autocomplete="one-time-code"
+                               maxlength="6"
+                               placeholder="Enter 6-digit code" />
+                        <span asp-validation-for="Input.Code" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="eatopia-auth-submit" id="verifyButton">
+                        Verify and Log In
+                    </button>
+
+                    <div class="eatopia-auth-links top-space">
+                        <a asp-page="./Login">Back to Login</a>
+                    </div>
+                </form>
+
+                <p class="custom-mini-text mt-3" id="expiredMessage" style="display:none;">
+                    The verification code has expired. Please go back to login and request a new code.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        let remainingSeconds = @Model.RemainingSeconds;
+
+        const timerSmall = document.getElementById("twoFactorTimer");
+        const timerMain = document.getElementById("twoFactorTimerMain");
+        const verifyButton = document.getElementById("verifyButton");
+        const expiredMessage = document.getElementById("expiredMessage");
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+
+            return `${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        }
+
+        function updateTimer() {
+            const formatted = formatTime(Math.max(remainingSeconds, 0));
+
+            timerSmall.textContent = formatted;
+            timerMain.textContent = formatted;
+
+            if (remainingSeconds <= 0) {
+                verifyButton.disabled = true;
+                verifyButton.textContent = "Code Expired";
+                expiredMessage.style.display = "block";
+
+                setTimeout(function () {
+                    window.location.href = "/Identity/Account/Login";
+                }, 2500);
+
+                return;
+            }
+
+            remainingSeconds--;
+            setTimeout(updateTimer, 1000);
+        }
+
+        updateTimer();
+    </script>
+}

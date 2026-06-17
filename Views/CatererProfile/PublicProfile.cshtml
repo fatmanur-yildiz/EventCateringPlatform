@@ -1,0 +1,252 @@
+@model Catering.Mvc.Models.CatererProfile
+@using Catering.Mvc.Models.ViewModels
+
+@{
+    ViewData["Title"] = "Caterer Profile";
+    var packages = ViewData["Packages"] as IEnumerable<Catering.Mvc.Models.MenuItem>;
+    var ratingInfo = ViewData["RatingInfo"] as PublicCatererRatingViewModel;
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">@Model.CompanyName</h1>
+            <p class="stack-form-subtitle">
+                Public caterer profile. Users can review company information, catering packages, ratings and comments.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Menu" asp-action="Index">Catering Packages</a>
+            <span>/</span>
+            <span>Caterer Profile</span>
+        </div>
+    </div>
+
+    <div class="stack-form-card">
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Company Information</h2>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Company Name:</strong> @Model.CompanyName
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>District:</strong> @Model.District
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Address:</strong> @Model.Address
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Contact Email:</strong> @Model.ContactEmail
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Phone:</strong> @Model.PhoneNumber
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="custom-mini-text mb-0">
+                    <strong>Description:</strong> @Model.Description
+                </p>
+            }
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Caterer Rating</h2>
+
+            @if (ratingInfo == null || ratingInfo.RatingCount == 0)
+            {
+                <div class="custom-empty-box">
+                    This caterer has no reviews yet.
+                </div>
+            }
+            else
+            {
+                <p class="custom-mini-text mb-3">
+                    <strong>Average Caterer Rating:</strong>
+                    @ratingInfo.AverageRating.ToString("0.0") / 5
+                    (@ratingInfo.RatingCount reviews)
+                </p>
+
+                <div class="rating-stars-display">
+                    @{
+                        var roundedRating = (int)Math.Round(ratingInfo.AverageRating);
+                    }
+
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= roundedRating)
+                        {
+                            <span>★</span>
+                        }
+                        else
+                        {
+                            <span class="empty-star">☆</span>
+                        }
+                    }
+                </div>
+
+                @if (ratingInfo.CatererComments.Any())
+                {
+                    <h3 class="custom-subtitle mt-4">Caterer Service Comments</h3>
+
+                    <div class="public-comments-list mt-3">
+                        @foreach (var comment in ratingInfo.CatererComments)
+                        {
+                            <div class="public-comment-card">
+                                <div class="public-comment-header">
+                                    <strong>@comment.DisplayUserName</strong>
+                                    <span>@comment.CreatedAt.ToString("dd.MM.yyyy")</span>
+                                </div>
+
+                                <div class="rating-stars-display small-stars">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= comment.Score)
+                                        {
+                                            <span>★</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="empty-star">☆</span>
+                                        }
+                                    }
+                                </div>
+
+                                <p class="custom-mini-text mb-0">
+                                    @comment.Comment
+                                </p>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Package Reviews</h2>
+
+            @if (ratingInfo == null || !ratingInfo.PackageComments.Any())
+            {
+                <div class="custom-empty-box">
+                    This caterer has no package reviews yet.
+                </div>
+            }
+            else
+            {
+                <div class="public-comments-list mt-3">
+                    @foreach (var comment in ratingInfo.PackageComments)
+                    {
+                        <div class="public-comment-card">
+                            <div class="public-comment-header">
+                                <strong>@comment.DisplayUserName</strong>
+                                <span>@comment.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            </div>
+
+                            <p class="custom-mini-text mb-2">
+                                <strong>Package:</strong> @comment.PackageName
+                            </p>
+
+                            <div class="rating-stars-display small-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= comment.Score)
+                                    {
+                                        <span>★</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="empty-star">☆</span>
+                                    }
+                                }
+                            </div>
+
+                            <p class="custom-mini-text mb-0">
+                                @comment.Comment
+                            </p>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Available Catering Packages</h2>
+
+            @if (packages == null || !packages.Any())
+            {
+                <div class="custom-empty-box">
+                    This caterer has not created any catering packages yet.
+                </div>
+            }
+            else
+            {
+                <div class="custom-options-table-wrap">
+                    <table class="table align-middle mb-0 custom-options-table">
+                        <thead>
+                            <tr>
+                                <th>Package</th>
+                                <th>Event Type</th>
+                                <th>Price / Guest</th>
+                                <th>Guest Range</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in packages)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Name</strong>
+                                        <div class="custom-mini-text">@item.PackageCategory</div>
+                                    </td>
+                                    <td>@item.EventType</td>
+                                    <td>@item.Price.ToString("0.00") TL</td>
+                                    <td>@item.MinimumGuestCount - @item.MaximumGuestCount guests</td>
+                                    <td>
+                                        <a asp-controller="Menu"
+                                           asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="stack-btn stack-btn-primary custom-tiny-btn">
+                                            View Package
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="stack-actions">
+            @if (User.IsInRole("Caretaker") && Model.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+            {
+                <a asp-controller="CatererProfile" asp-action="MyProfile" class="stack-btn stack-btn-secondary">
+                    Edit My Profile
+                </a>
+
+                <a asp-controller="Dashboard" asp-action="Caretaker" class="stack-btn stack-btn-primary">
+                    Back to Caterer Panel
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-primary">
+                    Browse Packages
+                </a>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,464 @@
+@model Catering.Mvc.Models.MenuItem
+
+@{
+    ViewData["Title"] = "Catering Package Details";
+
+    var menuAverageRating = ViewData["MenuAverageRating"] as double? ?? 0;
+    var menuRatingCount = ViewData["MenuRatingCount"] as int? ?? 0;
+
+    var publicMenuRatings = ViewData["PublicMenuRatings"] as List<Catering.Mvc.Models.MenuItemRating>
+        ?? new List<Catering.Mvc.Models.MenuItemRating>();
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">@Model.Name</h1>
+            <p class="stack-form-subtitle">
+                Review the event package, available catering options and customer reviews.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Menu" asp-action="Index">Catering Packages</a>
+            <span>/</span>
+            <span>Package Details</span>
+        </div>
+    </div>
+
+    <div class="stack-form-card">
+        <div class="menu-detail-layout">
+            <div class="menu-detail-image-wrap">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.Name" class="menu-detail-image" />
+                }
+                else
+                {
+                    <div class="stack-no-image">No Image</div>
+                }
+            </div>
+
+            <div class="menu-detail-info">
+                <h2 class="stack-section-title mb-2">@Model.Name</h2>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Event Type:</strong> @Model.EventType
+                </p>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Package Category:</strong> @Model.PackageCategory
+                </p>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Base Price Per Guest:</strong> @Model.Price.ToString("0.00") TL
+                </p>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Package Rating:</strong>
+                    @if (menuRatingCount > 0)
+                    {
+                        <span>@menuAverageRating.ToString("0.0") / 5 (@menuRatingCount reviews)</span>
+                    }
+                    else
+                    {
+                        <span>No rating yet</span>
+                    }
+                </p>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Guest Range:</strong> @Model.MinimumGuestCount - @Model.MaximumGuestCount guests
+                </p>
+
+                <p class="custom-mini-text mb-2">
+                    <strong>Description:</strong> @Model.Description
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ServiceDetails))
+                {
+                    <p class="custom-mini-text mb-2">
+                        <strong>Service Details:</strong> @Model.ServiceDetails
+                    </p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.User?.CatererProfile?.CompanyName))
+                {
+                    <p class="custom-mini-text mb-2">
+                        <strong>Caterer:</strong>
+                        <a asp-controller="CatererProfile"
+                           asp-action="PublicProfile"
+                           asp-route-id="@Model.User.CatererProfile.Id">
+                            @Model.User.CatererProfile.CompanyName
+                        </a>
+                    </p>
+
+                    <p class="custom-mini-text mb-2">
+                        <strong>District:</strong> @Model.User.CatererProfile.District
+                    </p>
+
+                    <p class="custom-mini-text mb-2">
+                        <strong>Address:</strong> @Model.User.CatererProfile.Address
+                    </p>
+
+                    <p class="custom-mini-text mb-0">
+                        <strong>Contact:</strong> @Model.User.CatererProfile.ContactEmail
+                    </p>
+                }
+                else
+                {
+                    <p class="custom-mini-text mb-0">
+                        <strong>Caterer:</strong> @Model.User?.Email
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <section class="package-reviews-section">
+            <div class="package-reviews-header">
+                <div>
+                    <h2>Customer Reviews</h2>
+                    <p>
+                        Reviews are written by customers after completed catering orders.
+                    </p>
+                </div>
+
+                @if (menuRatingCount > 0)
+                {
+                    <div class="package-review-summary">
+                        ⭐ @menuAverageRating.ToString("0.0") / 5
+                        <span>@menuRatingCount reviews</span>
+                    </div>
+                }
+            </div>
+
+            @if (!publicMenuRatings.Any())
+            {
+                <div class="custom-empty-box">
+                    No customer reviews yet.
+                </div>
+            }
+            else
+            {
+                <div class="package-reviews-list">
+                    @foreach (var rating in publicMenuRatings)
+                    {
+                        var customerName = string.IsNullOrWhiteSpace(rating.User?.FullName)
+                            ? "Customer"
+                            : rating.User.FullName;
+
+                        var maskedName = customerName.Length <= 2
+                            ? "C***"
+                            : customerName.Substring(0, 1) + "***";
+
+                        <div class="package-review-card">
+                            <div class="package-review-top">
+                                <div>
+                                    <strong>@maskedName</strong>
+                                    <span>Verified Order</span>
+                                </div>
+
+                                <div class="package-review-score">
+                                    ⭐ @rating.Score / 5
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(rating.Comment))
+                            {
+                                <p class="package-review-comment">
+                                    @rating.Comment
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="package-review-comment text-muted">
+                                    No written comment.
+                                </p>
+                            }
+
+                            <p class="package-review-date">
+                                @rating.CreatedAt.ToString("dd.MM.yyyy")
+                            </p>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <div class="stack-form-divider"></div>
+
+        @if (User.IsInRole("User"))
+        {
+            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                <input type="hidden" name="MenuItemId" value="@Model.Id" />
+
+                <div class="stack-form-section">
+                    <h2 class="stack-section-title">Choose Event Catering Options</h2>
+
+                    @if (Model.CustomizationGroups == null || !Model.CustomizationGroups.Any())
+                    {
+                        <div class="custom-empty-box">
+                            No package options available for this catering package.
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var group in Model.CustomizationGroups)
+                        {
+                            <div class="custom-group-block">
+                                <div class="custom-group-topline">
+                                    <h3 class="custom-group-title">@group.GroupName</h3>
+                                    <span class="custom-type-badge">@group.GroupType</span>
+
+                                    @if (group.IsRequired)
+                                    {
+                                        <span class="custom-type-badge">Required</span>
+                                    }
+                                </div>
+
+                                <p class="custom-group-meta mb-3">
+                                    Selection Range: @group.MinSelection - @group.MaxSelection
+                                </p>
+
+                                @if (group.Options == null || !group.Options.Any())
+                                {
+                                    <div class="custom-empty-box">
+                                        No options in this group yet.
+                                    </div>
+                                }
+                                else
+                                {
+                                    @if (group.GroupType == "SingleSelect")
+                                    {
+                                        var defaultOption = group.Options.FirstOrDefault(o => o.IsDefaultSelected);
+                                        <input type="hidden"
+                                               name="SelectedOptionIds"
+                                               id="selected-option-@group.Id"
+                                               value="@(defaultOption?.Id.ToString() ?? "")" />
+                                    }
+
+                                    <div class="menu-option-list">
+                                        @foreach (var option in group.Options)
+                                        {
+                                            <label class="menu-option-card">
+                                                @if (group.GroupType == "SingleSelect")
+                                                {
+                                                    <input type="radio"
+                                                           name="SingleSelectGroup_@group.Id"
+                                                           value="@option.Id"
+                                                           class="form-check-input me-2 single-select-option"
+                                                           data-target="selected-option-@group.Id"
+                                                           @(option.IsDefaultSelected ? "checked" : "") />
+                                                }
+                                                else
+                                                {
+                                                    <input type="checkbox"
+                                                           name="SelectedOptionIds"
+                                                           value="@option.Id"
+                                                           class="form-check-input me-2"
+                                                           @(option.IsDefaultSelected ? "checked" : "") />
+                                                }
+
+                                                <span class="menu-option-text">
+                                                    <span class="menu-option-name">@option.OptionName</span>
+
+                                                    @if (option.AdditionalPrice > 0)
+                                                    {
+                                                        <span class="menu-option-price">
+                                                            +@option.AdditionalPrice.ToString("0.00") TL / guest
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="menu-option-price">
+                                                            Included
+                                                        </span>
+                                                    }
+                                                </span>
+
+                                                @if (group.GroupType == "Addition")
+                                                {
+                                                    <span class="addition-quantity-box">
+                                                        <span>Qty</span>
+                                                        <input type="number"
+                                                               name="OptionQuantities[@option.Id]"
+                                                               value="1"
+                                                               min="1"
+                                                               max="@(group.MaxSelection > 0 ? group.MaxSelection : 10)"
+                                                               class="addition-quantity-input"
+                                                               onclick="event.stopPropagation();" />
+                                                    </span>
+                                                }
+                                            </label>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="stack-form-divider"></div>
+
+                <div class="menu-detail-bottom">
+                    <div class="stack-field menu-quantity-box">
+                        <label class="stack-label">Guest Count</label>
+                        <input type="number"
+                               name="Quantity"
+                               value="@Model.MinimumGuestCount"
+                               min="@Model.MinimumGuestCount"
+                               max="@Model.MaximumGuestCount"
+                               class="stack-input menu-quantity-input" />
+                        <p class="stack-note">
+                            Enter the number of guests for this event.
+                        </p>
+                    </div>
+
+                    <div class="stack-actions m-0">
+                        <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-secondary">
+                            Back to Packages
+                        </a>
+
+                        <button type="submit" class="stack-btn stack-btn-primary">
+                            Add Package to Cart
+                        </button>
+                    </div>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="stack-form-section">
+                <h2 class="stack-section-title">Package Options Preview</h2>
+
+                @if (Model.CustomizationGroups == null || !Model.CustomizationGroups.Any())
+                {
+                    <div class="custom-empty-box">
+                        No package options available for this catering package.
+                    </div>
+                }
+                else
+                {
+                    @foreach (var group in Model.CustomizationGroups)
+                    {
+                        <div class="custom-group-block">
+                            <div class="custom-group-topline">
+                                <h3 class="custom-group-title">@group.GroupName</h3>
+                                <span class="custom-type-badge">@group.GroupType</span>
+
+                                @if (group.IsRequired)
+                                {
+                                    <span class="custom-type-badge">Required</span>
+                                }
+                            </div>
+
+                            <p class="custom-group-meta mb-3">
+                                Selection Range: @group.MinSelection - @group.MaxSelection
+                            </p>
+
+                            @if (group.Options == null || !group.Options.Any())
+                            {
+                                <div class="custom-empty-box">
+                                    No options in this group yet.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="custom-options-table-wrap">
+                                    <table class="table align-middle mb-0 custom-options-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Option</th>
+                                                <th>Additional Price / Guest</th>
+                                                <th>Default</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var option in group.Options)
+                                            {
+                                                <tr>
+                                                    <td>@option.OptionName</td>
+                                                    <td>@option.AdditionalPrice.ToString("0.00") TL</td>
+                                                    <td>@(option.IsDefaultSelected ? "Yes" : "No")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="stack-form-divider"></div>
+
+            <div class="menu-detail-bottom">
+                @if (User.IsInRole("Caretaker"))
+                {
+                    <div class="custom-empty-box">
+                        This is a preview of your catering package. Caterers cannot place orders or access payment from this page.
+                    </div>
+
+                    <div class="stack-actions m-0">
+                        <a asp-controller="Dashboard" asp-action="Caretaker" class="stack-btn stack-btn-secondary">
+                            Back to Caterer Panel
+                        </a>
+
+                        <a asp-controller="Menu" asp-action="Edit" asp-route-id="@Model.Id" class="stack-btn stack-btn-secondary">
+                            Edit Package
+                        </a>
+
+                        <a asp-controller="Customization" asp-action="Manage" asp-route-id="@Model.Id" class="stack-btn stack-btn-primary">
+                            Manage Package Options
+                        </a>
+                    </div>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <div class="custom-empty-box">
+                        Admin preview only. Admins can inspect packages but cannot place orders.
+                    </div>
+
+                    <div class="stack-actions m-0">
+                        <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-secondary">
+                            Back to Packages
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="custom-empty-box">
+                        Login with a user account to add this package to cart.
+                    </div>
+
+                    <div class="stack-actions m-0">
+                        <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-secondary">
+                            Back to Packages
+                        </a>
+
+                        <a asp-area="Identity" asp-page="/Account/Login" class="stack-btn stack-btn-primary">
+                            Login as User
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.single-select-option').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                const targetId = this.getAttribute('data-target');
+                const hiddenInput = document.getElementById(targetId);
+
+                if (hiddenInput) {
+                    hiddenInput.value = this.value;
+                }
+            });
+        });
+    </script>
+}

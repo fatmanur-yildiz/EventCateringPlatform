@@ -1,0 +1,118 @@
+﻿@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="eatopia-auth-shell">
+    <div class="eatopia-auth-grid register-mode">
+
+        <div class="eatopia-auth-panel side-main warm-panel">
+            <div class="auth-panel-inner">
+                <h1 class="auth-panel-title">Register</h1>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="eatopia-auth-form">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.FullName" class="eatopia-auth-label">Full Name</label>
+                        <input asp-for="Input.FullName"
+                               class="eatopia-auth-input"
+                               autocomplete="name"
+                               aria-required="true"
+                               placeholder="Full Name" />
+                        <span asp-validation-for="Input.FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.Email" class="eatopia-auth-label">Email</label>
+                        <input asp-for="Input.Email"
+                               class="eatopia-auth-input"
+                               autocomplete="username"
+                               aria-required="true"
+                               placeholder="name@example.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.Password" class="eatopia-auth-label">Password</label>
+                        <input asp-for="Input.Password"
+                               class="eatopia-auth-input"
+                               autocomplete="new-password"
+                               aria-required="true"
+                               placeholder="Create a password" />
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.ConfirmPassword" class="eatopia-auth-label">Confirm Password</label>
+                        <input asp-for="Input.ConfirmPassword"
+                               class="eatopia-auth-input"
+                               autocomplete="new-password"
+                               aria-required="true"
+                               placeholder="Confirm your password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="eatopia-auth-field">
+                        <label asp-for="Input.Role" class="eatopia-auth-label">Role</label>
+                        <select asp-for="Input.Role" class="eatopia-auth-input eatopia-auth-select" aria-required="true">
+                            <option value="">Select Role</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Caretaker">Caterer</option>
+                            <option value="User">User</option>
+                        </select>
+                        <span asp-validation-for="Input.Role" class="text-danger"></span>
+                    </div>
+
+                    <button id="registerSubmit" type="submit" class="eatopia-auth-submit">
+                        Register
+                    </button>
+                </form>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <div class="eatopia-auth-divider"><span>or register with</span></div>
+
+                    <form id="external-account"
+                          asp-page="./ExternalLogin"
+                          asp-route-returnUrl="@Model.ReturnUrl"
+                          method="post"
+                          class="eatopia-external-wrap">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit"
+                                    class="eatopia-auth-alt-btn"
+                                    name="provider"
+                                    value="@provider.Name"
+                                    title="Log in using your @provider.DisplayName account">
+                                @provider.DisplayName
+                            </button>
+                        }
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="eatopia-auth-side side-soft">
+            <div class="auth-side-inner">
+                <p class="auth-side-mini">New to Eatopia Events?</p>
+                <h2 class="auth-side-title">Create Your Event Space</h2>
+                <p class="auth-side-text">
+                    Register as a user, caterer, or admin and step into an event catering platform built around weddings, conferences, concerts and organizations.
+                </p>
+
+                <div class="auth-side-switch">
+                    <span>Already registered?</span>
+                    <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log In</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

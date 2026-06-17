@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Settings</h1>
+            <p class="stack-form-subtitle">
+                View basic platform configuration status without exposing sensitive keys or secrets.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+            <span>/</span>
+            <span>Settings</span>
+        </div>
+    </div>
+
+    <div class="admin-settings-grid">
+        <div class="admin-setting-row">
+            <span>Site Name</span>
+            <strong>Eatopia Catering</strong>
+        </div>
+
+        <div class="admin-setting-row">
+            <span>Contact Email</span>
+            <strong>info@eatopiacatering.com</strong>
+        </div>
+
+        <div class="admin-setting-row">
+            <span>Google Maps API</span>
+            <strong>************</strong>
+        </div>
+
+        <div class="admin-setting-row">
+            <span>Email Service</span>
+            <strong>Configured / Demo Mode</strong>
+        </div>
+
+        <div class="admin-setting-row">
+            <span>PDF Document Service</span>
+            <strong>Enabled</strong>
+        </div>
+
+        <div class="admin-setting-row">
+            <span>Maintenance Mode</span>
+            <strong>Off</strong>
+        </div>
+    </div>
+</div>

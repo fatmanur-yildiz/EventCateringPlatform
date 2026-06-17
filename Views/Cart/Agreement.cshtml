@@ -1,0 +1,495 @@
+@model Catering.Mvc.Models.ViewModels.AgreementViewModel
+
+@{
+    ViewData["Title"] = "Catering Agreement Approval";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Catering Agreement Approval</h1>
+            <p class="stack-form-subtitle">
+                Please review and approve the event catering service agreement before payment.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Cart" asp-action="Index">Event Cart</a>
+            <span>/</span>
+            <span>Agreement</span>
+        </div>
+    </div>
+
+    <div class="checkout-grid">
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">Event Catering Service Purchase Agreement</h2>
+
+            <div class="agreement-summary-box">
+                <div class="agreement-preview-text">
+                    <h3>EVENT CATERING SERVICE PURCHASE AGREEMENT</h3>
+
+                    <h4>Article 1 – Parties of the Agreement</h4>
+                    <p>
+                        This agreement is concluded between the Service Receiver, who requests an event catering service
+                        through the Eatopia Events platform, and the Service Provider, who carries out commercial catering
+                        activities and provides the selected catering package under the terms written below.
+                    </p>
+
+                    <h4>Article 2 – Service Receiver Information</h4>
+                    <p>
+                        The Service Receiver information consists of the customer name or organization name, registered
+                        e-mail address, order information, notification address and contact details entered into the system.
+                    </p>
+
+                    <h4>Article 3 – Service Provider Information</h4>
+                    <p>
+                        The Service Provider information consists of the caterer company name, trade title, address,
+                        district, phone number, contact e-mail address and other company information registered in the
+                        caterer profile.
+                    </p>
+
+                    <p class="agreement-fade-text">
+                        Article 4 – Notification Addresses, Article 5 – Language of the Agreement, Article 6 – Definition of Service,
+                        Article 7 – Quantity, Guest Count and Menu Composition...
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="stack-btn stack-btn-secondary agreement-view-full-btn"
+                        data-bs-toggle="modal"
+                        data-bs-target="#agreementModal">
+                    View Full Agreement
+                </button>
+            </div>
+
+            <form asp-controller="Cart" asp-action="Agreement" method="post" id="agreementForm">
+                <div asp-validation-summary="ModelOnly" class="stack-delete-warning"></div>
+
+                <div class="stack-field">
+                    <label class="stack-label">Customer Full Name / Organization Name</label>
+                    <input asp-for="CustomerFullName"
+                           class="stack-input"
+                           placeholder="e.g. Fatma Nur Yıldız / ABC Organization" />
+                </div>
+
+                <div class="stack-field">
+                    <label class="stack-label">Optional Notes</label>
+                    <textarea asp-for="Notes"
+                              class="stack-input stack-textarea"
+                              placeholder="Optional event notes, delivery request, service note..."></textarea>
+                </div>
+
+                <div class="custom-check-row agreement-approval-row">
+                    <label class="eatopia-check-label">
+                        <input asp-for="IsAccepted" class="form-check-input me-2" id="mainAgreementCheck" />
+                        I have read and approved the event catering service agreement.
+                    </label>
+                </div>
+
+                <div class="stack-actions">
+                    <a asp-controller="Cart" asp-action="Index" class="stack-btn stack-btn-secondary">
+                        Back to Event Cart
+                    </a>
+
+                    <button type="submit" class="stack-btn stack-btn-primary">
+                        Approve Agreement and Continue to Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">Order Summary</h2>
+
+            @foreach (var item in Model.Cart.Items)
+            {
+                <div class="checkout-summary-item">
+                    <div>
+                        <h3 class="checkout-item-title">@item.MenuItemName</h3>
+
+                        <p class="custom-mini-text mb-1">
+                            Guest Count: <strong>@item.Quantity</strong>
+                        </p>
+
+                        <p class="custom-mini-text mb-1">
+                            Price Per Guest: <strong>@item.UnitTotal.ToString("0.00") TL</strong>
+                        </p>
+
+                        @if (item.SelectedCustomizations.Any())
+                        {
+                            <ul class="checkout-custom-list">
+                                @foreach (var customization in item.SelectedCustomizations)
+                                {
+                                    <li>
+                                        @customization.GroupName:
+                                        @customization.OptionName
+
+                                        @if (customization.GroupType == "Addition" && customization.Quantity > 1)
+                                        {
+                                            <span>x @customization.Quantity</span>
+                                        }
+
+                                        @if (customization.AdditionalPrice > 0)
+                                        {
+                                            <span>(+@customization.LineAdditionalPrice.ToString("0.00") TL / guest)</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+
+                    <strong>@item.LineTotal.ToString("0.00") TL</strong>
+                </div>
+            }
+
+            <div class="checkout-total-box">
+                <span>Estimated Grand Total</span>
+                <strong>@Model.Cart.GrandTotal.ToString("0.00") TL</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="agreementModal" tabindex="-1" aria-labelledby="agreementModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content agreement-modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="agreementModalLabel">Event Catering Service Purchase Agreement</h5>
+                    <p class="custom-mini-text mb-0">
+                        Please review the full agreement before continuing to payment.
+                    </p>
+                </div>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="agreement-box agreement-popup-box">
+                    <h3>EVENT CATERING SERVICE PURCHASE AGREEMENT</h3>
+
+                    <h4>Article 1 – Parties of the Agreement</h4>
+                    <p>
+                        This agreement is concluded between the Service Receiver, who requests an event catering service
+                        through the Eatopia Events platform, and the Service Provider, who carries out commercial catering
+                        activities and provides the selected catering package under the terms written below.
+                    </p>
+
+                    <p>
+                        The Service Receiver is the customer, user, company or organization that places the order.
+                        The Service Provider is the registered caterer company that owns and provides the selected
+                        catering package.
+                    </p>
+
+                    <h4>Article 2 – Service Receiver Information</h4>
+                    <p>
+                        The Service Receiver information shall be based on the customer information registered in the
+                        system and the information entered during the order process.
+                    </p>
+
+                    <p>
+                        a) Name / Trade Title: The customer name or organization name entered by the Service Receiver.<br />
+                        b) Registered E-mail Address: The e-mail address linked to the customer account.<br />
+                        c) Notification Address: The address or event-related address entered into the order process, if provided.<br />
+                        d) Phone Number: The phone number entered by the Service Receiver, if provided.<br />
+                        e) Order Reference: The order number generated by the system after order completion.
+                    </p>
+
+                    <h4>Article 3 – Service Provider Information</h4>
+                    <p>
+                        The Service Provider information shall be based on the caterer profile registered in the system.
+                    </p>
+
+                    <p>
+                        a) Company Name / Trade Title: The caterer company name registered in the caterer profile.<br />
+                        b) Address: The caterer address registered in the system.<br />
+                        c) District: The district selected or entered by the caterer.<br />
+                        d) Phone Number: The caterer phone number registered in the system.<br />
+                        e) Contact E-mail Address: The caterer contact e-mail address registered in the system.
+                    </p>
+
+                    <h4>Article 4 – Notification Addresses</h4>
+                    <p>
+                        The parties accept the contact addresses, e-mail addresses and phone numbers registered in the
+                        system as valid notification information. Unless an address or contact change is duly notified
+                        through the system or directly to the other party, notifications made to the latest registered
+                        address or e-mail address shall be deemed valid.
+                    </p>
+
+                    <p>
+                        Written notifications may also be made by e-mail or other electronic communication methods,
+                        provided that the content can be recorded and associated with the relevant order.
+                    </p>
+
+                    <h4>Article 5 – Language of the Agreement</h4>
+                    <p>
+                        This agreement is prepared in English. The terms, service conditions, order details, payment
+                        obligations, approval records and responsibilities of the parties shall be interpreted according
+                        to this agreement text.
+                    </p>
+
+                    <h4>Article 6 – Definition of Service</h4>
+                    <p>
+                        The subject of this agreement is the preparation, supply and presentation of the event catering
+                        service selected by the Service Receiver from the packages offered by the Service Provider.
+                        The service may relate to weddings, conferences, concerts, corporate events, celebrations,
+                        meetings, receptions or similar collective event organizations.
+                    </p>
+
+                    <p>
+                        The service name, event type, selected package, guest count, price per guest, selected menu
+                        options and total order amount are determined according to the order details confirmed by the
+                        Service Receiver before payment.
+                    </p>
+
+                    <h4>Article 7 – Quantity, Guest Count and Menu Composition</h4>
+                    <p>
+                        The quantity forming the basis of this agreement is the guest count selected by the Service
+                        Receiver during the order process. The selected guest count constitutes the basis of the service
+                        fee and package preparation.
+                    </p>
+
+                    <p>
+                        The menu composition consists of the selected catering package and all selected customization
+                        options. Depending on the package, the menu may include main dish, side dish, dessert, beverage,
+                        hot appetizer, snack, nuts, service materials, buffet setup, table arrangement, staff service,
+                        delivery or similar catering components.
+                    </p>
+
+                    <p>
+                        The package name, event type, guest count and selected menu options displayed in the order
+                        summary shall be considered the agreed service scope. Any change in guest count, package content
+                        or additional service request after approval may require additional confirmation and may change
+                        the service fee.
+                    </p>
+
+                    <h4>Article 8 – Responsibilities of the Service Provider</h4>
+                    <p>
+                        8.1. The Service Provider shall prepare and provide the selected catering service in accordance
+                        with the package content, guest count and selected options confirmed in the order.
+                    </p>
+
+                    <p>
+                        8.2. The Service Provider is responsible for the preparation of food and beverages under hygienic
+                        conditions and in accordance with food safety, cleanliness and reasonable quality standards.
+                    </p>
+
+                    <p>
+                        8.3. Materials, equipment, serving tools, food containers and other service items used during
+                        transportation, presentation and consumption shall be suitable for the nature of the service and
+                        shall be handled with due care.
+                    </p>
+
+                    <p>
+                        8.4. The Service Provider is responsible for the accuracy of package price, guest range,
+                        service details, company address, phone number, contact e-mail and menu information entered
+                        into the system.
+                    </p>
+
+                    <p>
+                        8.5. The Service Provider shall inform the Service Receiver within a reasonable time if any
+                        operational condition affects the preparation, delivery or presentation of the selected service.
+                    </p>
+
+                    <h4>Article 9 – Responsibilities of the Service Receiver</h4>
+                    <p>
+                        9.1. The Service Receiver shall review and approve the selected package, event type, guest count,
+                        selected menu options, service details and total price before continuing to payment.
+                    </p>
+
+                    <p>
+                        9.2. The Service Receiver is responsible for providing correct event information, contact
+                        information, delivery or venue address, service time and special requests when required for
+                        service preparation.
+                    </p>
+
+                    <p>
+                        9.3. The Service Receiver shall provide the Service Provider with the necessary access,
+                        infrastructure and event conditions required for the service to be performed properly.
+                    </p>
+
+                    <p>
+                        9.4. The Service Receiver shall inspect the service received and shall notify the Service Provider
+                        of any deficiency or nonconformity within a reasonable time.
+                    </p>
+
+                    <p>
+                        9.5. The Service Receiver shall pay the service fee calculated according to the selected package,
+                        guest count and selected options under the agreed payment conditions.
+                    </p>
+
+                    <h4>Article 10 – Special Terms</h4>
+                    <p>
+                        10.1. Catering services may be provided by delivery, on-site setup, buffet service, staff-supported
+                        service or another method specified in the package details.
+                    </p>
+
+                    <p>
+                        10.2. Special event menus, cocktail services, celebration packages, wedding packages, corporate
+                        menus and similar services may be priced according to the selected package and additional options.
+                    </p>
+
+                    <p>
+                        10.3. Any extraordinary increase in food, meat, chicken, oil, fuel, transportation, labor or similar
+                        cost items may require price revision for later changes or additional service requests, subject to
+                        mutual confirmation by the parties.
+                    </p>
+
+                    <p>
+                        10.4. The parties may not assign or transfer their rights and obligations arising from this
+                        agreement to third parties without the written or recorded approval of the other party.
+                    </p>
+
+                    <h4>Article 11 – Agreement Period</h4>
+                    <p>
+                        This agreement becomes effective when the Service Receiver electronically approves the agreement
+                        and continues to the payment step. The agreement remains valid for the relevant order until the
+                        catering service, payment obligations and document records related to that order are completed.
+                    </p>
+
+                    <h4>Article 12 – Service Fee, Unit Price and Price Revision</h4>
+                    <p>
+                        12.1. This agreement is based on a unit price structure. The unit price is the package price per
+                        guest together with the additional price of selected options, if any.
+                    </p>
+
+                    <p>
+                        12.2. The total service fee is calculated according to the following order-specific values:
+                        selected package, event type, guest count, selected menu options, additional option quantities
+                        and price per guest.
+                    </p>
+
+                    <p>
+                        12.3. The package price per guest, selected option prices and total order amount shown in the
+                        order summary constitute the service fee confirmed by the Service Receiver at the time of approval.
+                    </p>
+
+                    <p>
+                        12.4. Any change requested after approval, including guest count increase, menu change, additional
+                        service request or delivery change, may be subject to additional pricing and mutual confirmation.
+                    </p>
+
+                    <h4>Article 13 – Billing and Payment</h4>
+                    <p>
+                        13.1. Billing and payment are based on the confirmed guest count and the selected catering package.
+                        The guest count entered by the Service Receiver forms the basis of the total service amount.
+                    </p>
+
+                    <p>
+                        13.2. The payment amount is calculated according to the package price per guest, selected options
+                        and total guest count. The Service Receiver is responsible for reviewing the total amount before
+                        completing the payment step.
+                    </p>
+
+                    <p>
+                        13.3. Receipt, order form and agreement documents may be generated according to the completed
+                        order information. These documents may be used by the Service Provider for service preparation,
+                        accounting, delivery confirmation and customer records.
+                    </p>
+
+                    <p>
+                        13.4. If bank transfer, invoice payment or another payment method is agreed between the parties,
+                        payment shall be made to the account or payment channel notified by the Service Provider.
+                    </p>
+
+                    <h4>Article 14 – Warning, Cancellation and Termination</h4>
+                    <p>
+                        14.1. The agreement may not be cancelled or materially changed without informing the other party.
+                        A party requesting cancellation, guest count change, menu change or service change shall notify
+                        the other party within a reasonable time before the event.
+                    </p>
+
+                    <p>
+                        14.2. If the agreement is cancelled, the parties shall mutually settle any preparation cost,
+                        outstanding payment, delivered service amount or remaining balance related to the order.
+                    </p>
+
+                    <p>
+                        14.3. If one party fails to perform its obligations, the other party may notify the deficiency
+                        and request correction within a reasonable time.
+                    </p>
+
+                    <h4>Article 15 – Dispute Resolution and Jurisdiction</h4>
+                    <p>
+                        In the event of any dispute concerning the validity, interpretation, performance, payment,
+                        termination or obligations arising from this agreement, the parties shall first seek resolution
+                        in good faith. If no resolution is reached, Ankara courts and enforcement offices shall be
+                        competent.
+                    </p>
+
+                    <h4>Electronic Approval</h4>
+                    <p>
+                        By electronically approving this agreement, the Service Receiver confirms that the selected
+                        package, event type, guest count, menu composition, selected options, price per guest, total
+                        service fee, payment conditions and responsibilities of the parties have been reviewed and accepted.
+                    </p>
+
+                    <p>
+                        Agreement approval date, order number and approval code are generated by the system and become
+                        part of the order records.
+                    </p>
+                </div>
+
+                <div class="custom-check-row agreement-approval-row mt-3">
+                    <label class="eatopia-check-label">
+                        <input type="checkbox" class="form-check-input me-2" id="modalAgreementCheck" />
+                        I have read and approved the full event catering service agreement.
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="stack-btn stack-btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+
+                <button type="button" class="stack-btn stack-btn-primary" id="acceptAgreementFromModal">
+                    Approve and Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const agreementModalElement = document.getElementById("agreementModal");
+            const modalAgreementCheck = document.getElementById("modalAgreementCheck");
+            const mainAgreementCheck = document.getElementById("mainAgreementCheck");
+            const acceptAgreementFromModal = document.getElementById("acceptAgreementFromModal");
+
+            const agreementModal = new bootstrap.Modal(agreementModalElement, {
+                backdrop: "static",
+                keyboard: false
+            });
+
+            agreementModal.show();
+
+            function syncAgreementChecks(isChecked) {
+                modalAgreementCheck.checked = isChecked;
+                mainAgreementCheck.checked = isChecked;
+            }
+
+            modalAgreementCheck.addEventListener("change", function () {
+                syncAgreementChecks(this.checked);
+            });
+
+            mainAgreementCheck.addEventListener("change", function () {
+                syncAgreementChecks(this.checked);
+            });
+
+            acceptAgreementFromModal.addEventListener("click", function () {
+                if (!modalAgreementCheck.checked) {
+                    modalAgreementCheck.classList.add("is-invalid");
+                    return;
+                }
+
+                modalAgreementCheck.classList.remove("is-invalid");
+                syncAgreementChecks(true);
+                agreementModal.hide();
+            });
+        });
+    </script>
+}

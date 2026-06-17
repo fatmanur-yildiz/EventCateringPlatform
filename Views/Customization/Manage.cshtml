@@ -1,0 +1,238 @@
+@model Catering.Mvc.Models.MenuItem
+
+@{
+    ViewData["Title"] = "Manage Package Options";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Manage Package Options</h1>
+            <p class="stack-form-subtitle">
+                Define event catering choices for <strong>@Model.Name</strong>, such as main dish, dessert,
+                snacks, drinks, alcohol options, hot appetizers and service extras.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Caretaker">Dashboard</a>
+            <span>/</span>
+            <span>Package Options</span>
+        </div>
+    </div>
+
+    @if (TempData["CustomizationError"] != null)
+    {
+        <div class="stack-delete-warning mb-4">
+            @TempData["CustomizationError"]
+        </div>
+    }
+
+    <div class="stack-form-card">
+        <div class="stack-form-section">
+            <div class="custom-top-row">
+                <div>
+                    <h2 class="stack-section-title mb-1">Add Package Option Group</h2>
+                    <p class="custom-mini-text mb-0">
+                        Create groups like Main Dish, Dessert, Snacks / Nuts, Hot Appetizer, Drinks,
+                        Alcohol Option or Service Extras.
+                    </p>
+                </div>
+
+                <a asp-controller="Dashboard" asp-action="Caretaker" class="stack-btn stack-btn-secondary">
+                    Back to Caterer Panel
+                </a>
+            </div>
+
+            <div class="custom-empty-box mt-4 mb-4">
+                <strong>How to use this page?</strong><br />
+                <strong>SingleSelect:</strong> User chooses only one option. Example: Main Dish → Chicken or Beef.<br />
+                <strong>MultiSelect:</strong> User can choose multiple options. Example: Snacks → Nuts, Canapés, Chips.<br />
+                <strong>Addition:</strong> User can add extra paid options with quantity. Example: Extra waiter, premium drink package.<br />
+                <strong>Removable:</strong> User can remove an included item. Example: No alcohol, no nuts.
+            </div>
+
+            <form asp-controller="Customization" asp-action="AddGroup" method="post" class="mt-4">
+                <input type="hidden" name="menuItemId" value="@Model.Id" />
+
+                <div class="custom-grid">
+                    <div class="stack-field">
+                        <label class="stack-label">Option Group Name</label>
+                        <input type="text"
+                               name="groupName"
+                               class="stack-input"
+                               placeholder="e.g. Main Dish, Dessert, Drinks, Alcohol Option" />
+                    </div>
+
+                    <div class="stack-field">
+                        <label class="stack-label">Option Group Type</label>
+                        <select name="groupType" class="stack-input">
+                            <option value="SingleSelect">SingleSelect - choose one option</option>
+                            <option value="MultiSelect">MultiSelect - choose multiple options</option>
+                            <option value="Addition">Addition - paid extra option with quantity</option>
+                            <option value="Removable">Removable - remove included option</option>
+                        </select>
+                    </div>
+
+                    <div class="stack-field">
+                        <label class="stack-label">Min Selection</label>
+                        <input type="number" name="minSelection" class="stack-input" value="0" min="0" />
+                    </div>
+
+                    <div class="stack-field">
+                        <label class="stack-label">Max Selection</label>
+                        <input type="number" name="maxSelection" class="stack-input" value="1" min="0" />
+                    </div>
+                </div>
+
+                <div class="custom-check-row">
+                    <label class="eatopia-check-label">
+                        <input class="form-check-input me-2" type="checkbox" name="isRequired" value="true" id="isRequired" />
+                        Required for this catering package
+                    </label>
+                </div>
+
+                <div class="stack-actions mt-3">
+                    <button type="submit" class="stack-btn stack-btn-primary">Add Option Group</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Existing Package Option Groups</h2>
+
+            @if (Model.CustomizationGroups == null || !Model.CustomizationGroups.Any())
+            {
+                <div class="custom-empty-box">
+                    No package option groups added yet.
+                </div>
+            }
+            else
+            {
+                @foreach (var group in Model.CustomizationGroups)
+                {
+                    <div class="custom-group-block">
+                        <div class="custom-group-header">
+                            <div>
+                                <div class="custom-group-topline">
+                                    <h3 class="custom-group-title">@group.GroupName</h3>
+                                    <span class="custom-type-badge">@group.GroupType</span>
+                                </div>
+
+                                <p class="custom-group-meta mb-1">
+                                    <strong>Required:</strong> @(group.IsRequired ? "Yes" : "No")
+                                </p>
+                                <p class="custom-group-meta mb-0">
+                                    <strong>Selection Range:</strong> @group.MinSelection - @group.MaxSelection
+                                </p>
+                            </div>
+
+                            <form asp-controller="Customization"
+                                  asp-action="DeleteGroup"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this option group and all its options?');">
+                                <input type="hidden" name="groupId" value="@group.Id" />
+                                <button type="submit" class="stack-btn stack-delete-btn custom-small-btn">
+                                    Delete Group
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="stack-form-divider my-4"></div>
+
+                        <div class="custom-option-area">
+                            <h4 class="custom-subtitle">Add Option</h4>
+
+                            <form asp-controller="Customization" asp-action="AddOption" method="post">
+                                <input type="hidden" name="groupId" value="@group.Id" />
+
+                                <div class="custom-grid option-grid">
+                                    <div class="stack-field">
+                                        <label class="stack-label">Option Name</label>
+                                        <input type="text"
+                                               name="optionName"
+                                               class="stack-input"
+                                               placeholder="e.g. Beef Menu, Chicken Menu, Baklava, Wine Package" />
+                                    </div>
+
+                                    <div class="stack-field">
+                                        <label class="stack-label">Additional Price Per Guest</label>
+                                        <input type="number"
+                                               step="0.01"
+                                               name="additionalPrice"
+                                               class="stack-input"
+                                               value="0"
+                                               min="0" />
+                                    </div>
+                                </div>
+
+                                <div class="custom-check-row">
+                                    <label class="eatopia-check-label">
+                                        <input class="form-check-input me-2" type="checkbox" name="isDefaultSelected" value="true" id="default_@group.Id" />
+                                        Default Selected
+                                    </label>
+                                </div>
+
+                                <div class="stack-actions mt-3">
+                                    <button type="submit" class="stack-btn stack-btn-primary">Add Option</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="stack-form-divider my-4"></div>
+
+                        <div>
+                            <h4 class="custom-subtitle">Options</h4>
+
+                            @if (group.Options == null || !group.Options.Any())
+                            {
+                                <div class="custom-empty-box">
+                                    No options added yet.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="custom-options-table-wrap">
+                                    <table class="table align-middle mb-0 custom-options-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Option Name</th>
+                                                <th>Additional Price / Guest</th>
+                                                <th>Default Selected</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            @foreach (var option in group.Options)
+                                            {
+                                                <tr>
+                                                    <td>@option.OptionName</td>
+                                                    <td>@option.AdditionalPrice.ToString("0.00") TL</td>
+                                                    <td>@(option.IsDefaultSelected ? "Yes" : "No")</td>
+                                                    <td>
+                                                        <form asp-controller="Customization"
+                                                              asp-action="DeleteOption"
+                                                              method="post"
+                                                              onsubmit="return confirm('Are you sure you want to delete this option?');">
+                                                            <input type="hidden" name="optionId" value="@option.Id" />
+                                                            <button type="submit" class="stack-btn stack-delete-btn custom-tiny-btn">
+                                                                Delete
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

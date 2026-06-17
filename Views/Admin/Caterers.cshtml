@@ -1,0 +1,182 @@
+@model Catering.Mvc.Models.ViewModels.PaginatedList<Catering.Mvc.Models.ViewModels.AdminCatererRowViewModel>
+
+@{
+    ViewData["Title"] = "Caterers";
+
+    string? search = ViewData["Search"] as string;
+    string? district = ViewData["District"] as string;
+    string? status = ViewData["Status"] as string;
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Caterers</h1>
+            <p class="stack-form-subtitle">
+                Review catering companies, owners, contact details, districts, package activity and order performance.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+            <span>/</span>
+            <span>Caterers</span>
+        </div>
+    </div>
+
+    <div class="stack-form-card">
+        <form method="get" asp-controller="Admin" asp-action="Caterers" class="admin-filter-bar">
+            <input class="stack-input"
+                   name="search"
+                   value="@search"
+                   placeholder="Company, owner, email or address..." />
+
+            <select class="stack-input" name="district">
+                <option value="">All Districts</option>
+                <option value="Çankaya" selected="@(district == "Çankaya")">Çankaya</option>
+                <option value="Keçiören" selected="@(district == "Keçiören")">Keçiören</option>
+                <option value="Yenimahalle" selected="@(district == "Yenimahalle")">Yenimahalle</option>
+                <option value="Mamak" selected="@(district == "Mamak")">Mamak</option>
+                <option value="Etimesgut" selected="@(district == "Etimesgut")">Etimesgut</option>
+                <option value="Sincan" selected="@(district == "Sincan")">Sincan</option>
+                <option value="Akyurt" selected="@(district == "Akyurt")">Akyurt</option>
+                <option value="Altındağ" selected="@(district == "Altındağ")">Altındağ</option>
+                <option value="Gölbaşı" selected="@(district == "Gölbaşı")">Gölbaşı</option>
+                <option value="Pursaklar" selected="@(district == "Pursaklar")">Pursaklar</option>
+            </select>
+
+            <select class="stack-input" name="status">
+                <option value="">All Status</option>
+                <option value="Active" selected="@(status == "Active")">Active</option>
+                <option value="Passive" selected="@(status == "Passive")">Passive / Deleted</option>
+            </select>
+
+            <button class="stack-btn stack-btn-primary custom-small-btn" type="submit">
+                Filter
+            </button>
+
+            <a asp-controller="Admin"
+               asp-action="Caterers"
+               class="stack-btn stack-btn-secondary custom-small-btn">
+                Clear
+            </a>
+        </form>
+
+        <p class="custom-mini-text mt-3">
+            Total records: <strong>@Model.TotalItems</strong>
+        </p>
+
+        <div class="soft-table admin-wide-table">
+            <table class="table table-bordered table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Owner</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>District</th>
+                        <th>Address</th>
+                        <th>Service Area</th>
+                        <th>Average Rating</th>
+                        <th>Total Packages</th>
+                        <th>Total Orders</th>
+                        <th>Total Revenue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="12">No caterers found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.CompanyName</strong>
+                                </td>
+
+                                <td>@item.OwnerName</td>
+
+                                <td>@item.Email</td>
+
+                                <td>@item.Phone</td>
+
+                                <td>@item.District</td>
+
+                                <td class="admin-address-cell">
+                                    @item.Address
+                                </td>
+
+                                <td>@item.ServiceArea</td>
+
+                                <td>@item.AverageRating.ToString("0.0")</td>
+
+                                <td>@item.TotalPackages</td>
+
+                                <td>@item.TotalOrders</td>
+
+                                <td>@item.TotalRevenue.ToString("0.00") TL</td>
+
+                                <td>@item.Status</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="eatopia-pagination">
+                @if (Model.HasPreviousPage)
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Caterers"
+                       asp-route-page="@(Model.PageIndex - 1)"
+                       asp-route-search="@search"
+                       asp-route-district="@district"
+                       asp-route-status="@status">
+                        Previous
+                    </a>
+                }
+
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.PageIndex)
+                    {
+                        <span class="active-page">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Admin"
+                           asp-action="Caterers"
+                           asp-route-page="@i"
+                           asp-route-search="@search"
+                           asp-route-district="@district"
+                           asp-route-status="@status">
+                            @i
+                        </a>
+                    }
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Caterers"
+                       asp-route-page="@(Model.PageIndex + 1)"
+                       asp-route-search="@search"
+                       asp-route-district="@district"
+                       asp-route-status="@status">
+                        Next
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

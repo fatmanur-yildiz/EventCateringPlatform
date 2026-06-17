@@ -1,0 +1,114 @@
+@model Catering.Mvc.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "My Account";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">My Account</h1>
+            <p class="stack-form-subtitle">
+                View your account information and manage your password securely.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="User">Home</a>
+            <span>/</span>
+            <span>My Account</span>
+        </div>
+    </div>
+
+    @if (TempData["AccountSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["AccountSuccess"]
+        </div>
+    }
+
+    @if (TempData["AccountError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["AccountError"]
+        </div>
+    }
+
+    <div class="account-page-grid">
+        <div class="account-info-card">
+            <h2>Account Information</h2>
+
+            <div class="account-info-row">
+                <span>Full Name</span>
+                <strong>@Model.FullName</strong>
+            </div>
+
+            <div class="account-info-row">
+                <span>Email</span>
+                <strong>@Model.Email</strong>
+            </div>
+        </div>
+
+        <div class="account-info-card">
+            <h2>Change Password</h2>
+
+            <form asp-controller="MyAccount" asp-action="ChangePassword" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="stack-field">
+                    <label class="stack-label">Current Password</label>
+                    <input type="password"
+                           name="currentPassword"
+                           class="stack-input"
+                           placeholder="Enter current password" />
+                </div>
+
+                <div class="stack-field">
+                    <label class="stack-label">New Password</label>
+                    <input type="password"
+                           name="newPassword"
+                           class="stack-input"
+                           placeholder="Enter new password" />
+                </div>
+
+                <div class="stack-field">
+                    <label class="stack-label">Confirm New Password</label>
+                    <input type="password"
+                           name="confirmPassword"
+                           class="stack-input"
+                           placeholder="Repeat new password" />
+                </div>
+
+                <div class="stack-actions">
+                    <button type="submit" class="stack-btn stack-btn-primary">
+                        Change Password
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="account-info-card danger-account-card">
+            <h2>Delete Account</h2>
+
+            <p>
+                If you delete your account, you may lose access to your order history and account information.
+                This action should only be used if you no longer want to use Eatopia Catering.
+            </p>
+
+            <form asp-controller="MyAccount" asp-action="DeleteAccount" method="post">
+                @Html.AntiForgeryToken()
+
+                <label class="delete-confirm-line">
+                    <input type="checkbox" name="confirmDelete" value="true" />
+                    I understand and want to delete my account.
+                </label>
+
+                <div class="stack-actions">
+                    <button type="submit" class="stack-btn stack-delete-btn">
+                        Delete My Account
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

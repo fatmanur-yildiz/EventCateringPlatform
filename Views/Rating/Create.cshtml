@@ -1,0 +1,165 @@
+@model Catering.Mvc.Models.ViewModels.RatingCreateViewModel
+
+@{
+    ViewData["Title"] = "Rate Catering Order";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Rate Your Catering Order</h1>
+            <p class="stack-form-subtitle">
+                Rate the catering package and caterer based on your completed order.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Cart" asp-action="MyOrders">My Orders</a>
+            <span>/</span>
+            <span>Rate Order</span>
+        </div>
+    </div>
+
+    <form asp-controller="Rating" asp-action="Create" method="post" class="stack-form-card">
+        <input type="hidden" asp-for="OrderId" />
+        <input type="hidden" asp-for="OrderItemId" />
+        <input type="hidden" asp-for="MenuItemId" />
+        <input type="hidden" asp-for="CatererUserId" />
+
+        <div asp-validation-summary="ModelOnly" class="stack-delete-warning"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Order Summary</h2>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Package:</strong> @Model.PackageName
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Caterer:</strong> @Model.CatererName
+            </p>
+
+            <p class="custom-mini-text mb-2">
+                <strong>Guest Count:</strong> @Model.GuestCount
+            </p>
+
+            <p class="custom-mini-text mb-0">
+                <strong>Package Total:</strong> @Model.OrderTotal.ToString("0.00") TL
+            </p>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Package Rating</h2>
+
+            <input type="hidden" asp-for="MenuItemScore" id="MenuItemScore" value="0" />
+
+            <div class="full-star-rating" data-target="MenuItemScore">
+                <button type="button" data-value="1">☆</button>
+                <button type="button" data-value="2">☆</button>
+                <button type="button" data-value="3">☆</button>
+                <button type="button" data-value="4">☆</button>
+                <button type="button" data-value="5">☆</button>
+            </div>
+
+            <p class="custom-mini-text mt-2">
+                Selected package rating: <strong id="MenuItemScoreText">Not selected</strong>
+            </p>
+
+            <span asp-validation-for="MenuItemScore" class="text-danger"></span>
+
+            <div class="stack-field mt-3">
+                <label asp-for="MenuItemComment" class="stack-label">Package Comment</label>
+                <textarea asp-for="MenuItemComment"
+                          class="stack-input stack-textarea"
+                          placeholder="Write your comment about this catering package..."></textarea>
+                <span asp-validation-for="MenuItemComment" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Caterer Rating</h2>
+
+            <input type="hidden" asp-for="CatererScore" id="CatererScore" value="0" />
+
+            <div class="full-star-rating" data-target="CatererScore">
+                <button type="button" data-value="1">☆</button>
+                <button type="button" data-value="2">☆</button>
+                <button type="button" data-value="3">☆</button>
+                <button type="button" data-value="4">☆</button>
+                <button type="button" data-value="5">☆</button>
+            </div>
+
+            <p class="custom-mini-text mt-2">
+                Selected caterer rating: <strong id="CatererScoreText">Not selected</strong>
+            </p>
+
+            <span asp-validation-for="CatererScore" class="text-danger"></span>
+
+            <div class="stack-field mt-3">
+                <label asp-for="CatererComment" class="stack-label">Caterer Comment</label>
+                <textarea asp-for="CatererComment"
+                          class="stack-input stack-textarea"
+                          placeholder="Write your comment about the caterer company..."></textarea>
+                <span asp-validation-for="CatererComment" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="stack-actions">
+            <button type="submit" class="stack-btn stack-btn-primary">Submit Rating</button>
+
+            <a asp-controller="Cart" asp-action="MyOrders" class="stack-btn stack-btn-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function initializeFullStarRating(container) {
+            const targetId = container.getAttribute("data-target");
+            const hiddenInput = document.getElementById(targetId);
+            const text = document.getElementById(targetId + "Text");
+            const buttons = container.querySelectorAll("button");
+
+            function setRating(value) {
+                hiddenInput.value = value;
+
+                if (value === 0) {
+                    text.textContent = "Not selected";
+                } else {
+                    text.textContent = value;
+                }
+
+                buttons.forEach(button => {
+                    const buttonValue = parseInt(button.getAttribute("data-value"));
+
+                    if (buttonValue <= value) {
+                        button.textContent = "★";
+                        button.classList.add("selected");
+                    } else {
+                        button.textContent = "☆";
+                        button.classList.remove("selected");
+                    }
+                });
+            }
+
+            buttons.forEach(button => {
+                button.addEventListener("click", function () {
+                    const value = parseInt(this.getAttribute("data-value"));
+                    setRating(value);
+                });
+            });
+
+            setRating(0);
+        }
+
+        document.querySelectorAll(".full-star-rating").forEach(initializeFullStarRating);
+    </script>
+}

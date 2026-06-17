@@ -1,0 +1,212 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Catering.Mvc.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var isSignedIn = User.Identity != null && User.Identity.IsAuthenticated;
+
+    var mainCardClass = "";
+
+    if (!isSignedIn)
+    {
+        mainCardClass = "guest-main-card";
+    }
+    else if (User.IsInRole("User"))
+    {
+        mainCardClass = "user-main-card";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Eatopia Catering</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/eatopia-home.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="page-shell">
+        <div class="main-card @mainCardClass">
+
+            @if (isSignedIn)
+            {
+                <aside class="left-sidebar">
+                    <div class="sidebar-line"></div>
+
+                    <nav class="sidebar-links">
+                        @if (User.IsInRole("User"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="User">Home</a>
+                            <a asp-controller="Menu" asp-action="Index">Event Packages</a>
+                            <a asp-controller="Cart" asp-action="Index">Event Cart</a>
+                            <a asp-controller="Cart" asp-action="MyOrders">My Orders</a>
+                            <a asp-controller="MyAccount" asp-action="Index">My Account</a>
+                        }
+                        else if (User.IsInRole("Caretaker"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="Caretaker">Home</a>
+                            <a asp-controller="CatererProfile" asp-action="MyProfile">Company Profile</a>
+                            <a asp-controller="Menu" asp-action="Create">Create Package</a>
+                            <a asp-controller="Menu" asp-action="MyPackages">My Packages</a>
+                            <a asp-controller="LiveCall" asp-action="ReceivedOrders">Live Calls</a>
+                        }
+                        else if (User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+                            <a asp-controller="Admin" asp-action="Users">Users</a>
+                            <a asp-controller="Admin" asp-action="Admins">Admins</a>
+                            <a asp-controller="Admin" asp-action="Caterers">Caterers</a>
+                            <a asp-controller="Admin" asp-action="Packages">Packages</a>
+                            <a asp-controller="Admin" asp-action="Orders">Orders</a>
+                            <a asp-controller="Admin" asp-action="Payments">Payments</a>
+                            <a asp-controller="Admin" asp-action="Ratings">Ratings & Comments</a>
+                            <a asp-controller="Admin" asp-action="Logs">Logs</a>
+                            <a asp-controller="Admin" asp-action="Emails">Emails</a>
+                            <a asp-controller="Admin" asp-action="Documents">Documents</a>
+                            <a asp-controller="Admin" asp-action="LiveCalls">Live Calls</a>
+                        }
+                    </nav>
+                </aside>
+            }
+
+            <div class="content-area">
+                <header class="top-navbar">
+                    <a class="brand-logo" asp-controller="Home" asp-action="Index">
+                        <span class="brand-word">Eatopia Catering</span>
+                    </a>
+
+                    <nav class="top-nav-links">
+                        @if (isSignedIn && User.IsInRole("User"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="User">Home</a>
+                        }
+                        else if (isSignedIn && User.IsInRole("Caretaker"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="Caretaker">Home</a>
+                        }
+                        else if (isSignedIn && User.IsInRole("Admin"))
+                        {
+                            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Home" asp-action="Index">Home</a>
+                        }
+
+                        <a asp-controller="Menu" asp-action="Index">Packages</a>
+                        <a asp-controller="Home" asp-action="About">About</a>
+                        <a asp-controller="Home" asp-action="Contact">Contact</a>
+                    </nav>
+
+                    <div class="nav-actions">
+                        @if (isSignedIn)
+                        {
+                            <span class="user-email-pill">
+                                @User.Identity?.Name
+                            </span>
+
+                            <form asp-area="Identity"
+                                  asp-page="/Account/Logout"
+                                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                                  method="post"
+                                  style="display:inline;">
+                                <button type="submit" class="login-btn secondary-nav-btn">
+                                    Logout
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-area="Identity"
+                               asp-page="/Account/Login"
+                               class="login-btn secondary-nav-btn">
+                                Login
+                            </a>
+
+                            <a asp-area="Identity"
+                               asp-page="/Account/Register"
+                               class="register-btn">
+                                Register
+                            </a>
+                        }
+                    </div>
+                </header>
+
+                <main class="main-content">
+                    @RenderBody()
+                </main>
+
+                <footer class="site-footer eatopia-catering-footer" id="contact-footer">
+                    <div class="footer-main-grid">
+                        <div class="footer-brand-block">
+                            <div class="footer-logo-mark">
+                                <span>Eatopia</span>
+                                <small>Catering</small>
+                            </div>
+
+                            <h3>Eatopia Catering</h3>
+
+                            <p>
+                                A premium event catering platform bringing together expert caterers,
+                                elegant menus and reliable service for special organizations.
+                            </p>
+
+                            <div class="footer-address">
+                                <p>📍 Ankara, Türkiye</p>
+                                <p>☎ +90 312 466 80 22</p>
+                                <p>✉ info@eatopiacatering.com</p>
+                            </div>
+                        </div>
+
+                        <div class="footer-column footer-service-column">
+                            <h4>Special Events</h4>
+                            <a>Wedding Catering</a>
+                            <a>Engagement Events</a>
+                            <a>Cocktail Receptions</a>
+                            <a>Gala Dinners</a>
+                            <a>Graduation Events</a>
+                            <a>Private Celebrations</a>
+                        </div>
+
+                        <div class="footer-column footer-service-column">
+                            <h4>Business & Organizations</h4>
+                            <a>Conference Catering</a>
+                            <a>Corporate Lunch</a>
+                            <a>Coffee Break Service</a>
+                            <a>Business Meetings</a>
+                            <a>Seminar Catering</a>
+                            <a>On-site Event Service</a>
+                        </div>
+
+                        <div class="footer-column">
+                            <h4>Contact</h4>
+                            <a href="mailto:info@eatopiacatering.com">info@eatopiacatering.com</a>
+                            <a href="tel:+903124668022">+90 312 466 80 22</a>
+                            <a>Ankara, Türkiye</a>
+                        </div>
+                    </div>
+
+                    <div class="footer-bottom">
+                        <span>
+                            Eatopia Catering — Secure event orders, trusted caterers and verified organization management.
+                        </span>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

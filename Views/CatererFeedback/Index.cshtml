@@ -1,0 +1,130 @@
+@model Catering.Mvc.Models.ViewModels.CatererFeedbackViewModel
+
+@{
+    ViewData["Title"] = "Ratings & Comments";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Ratings & Comments</h1>
+            <p class="stack-form-subtitle">
+                Review customer feedback, package ratings and caterer rating performance.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Caretaker">Caterer Home</a>
+            <span>/</span>
+            <span>Ratings & Comments</span>
+        </div>
+    </div>
+
+    <div class="caterer-feedback-summary">
+        <div class="caterer-feedback-card">
+            <span>Average Caterer Rating</span>
+            <strong>
+                @(Model.TotalCatererReviews > 0 ? Model.AverageCatererRating.ToString("0.0") : "0.0") / 5
+            </strong>
+            <p>@Model.TotalCatererReviews reviews</p>
+        </div>
+
+        <div class="caterer-feedback-card">
+            <span>Rated Packages</span>
+            <strong>@Model.PackageRatings.Count</strong>
+            <p>packages with customer feedback</p>
+        </div>
+
+        <div class="caterer-feedback-card">
+            <span>Total Comments</span>
+            <strong>@Model.Comments.Count</strong>
+            <p>package and caterer comments</p>
+        </div>
+    </div>
+
+    <div class="stack-form-card mt-4">
+        <h2 class="stack-section-title mb-3">Package Rating Averages</h2>
+
+        @if (!Model.PackageRatings.Any())
+        {
+            <div class="custom-empty-box">
+                No package ratings yet.
+            </div>
+        }
+        else
+        {
+            <div class="soft-table admin-wide-table">
+                <table class="table table-bordered table-striped align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Event Type</th>
+                            <th>Average Rating</th>
+                            <th>Review Count</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.PackageRatings)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.PackageName</strong>
+                                </td>
+                                <td>@item.EventType</td>
+                                <td>⭐ @item.AverageRating.ToString("0.0") / 5</td>
+                                <td>@item.ReviewCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="stack-form-card mt-4">
+        <h2 class="stack-section-title mb-3">Customer Comments</h2>
+
+        @if (!Model.Comments.Any())
+        {
+            <div class="custom-empty-box">
+                No customer comments yet.
+            </div>
+        }
+        else
+        {
+            <div class="caterer-comment-list">
+                @foreach (var comment in Model.Comments)
+                {
+                    <div class="caterer-comment-card">
+                        <div class="caterer-comment-top">
+                            <div>
+                                <strong>@comment.CustomerName</strong>
+                                <span>@comment.RatingType rating</span>
+                            </div>
+
+                            <div class="package-review-score">
+                                ⭐ @comment.Score / 5
+                            </div>
+                        </div>
+
+                        @if (comment.PackageName != "-")
+                        {
+                            <p class="custom-mini-text mb-2">
+                                <strong>Package:</strong> @comment.PackageName
+                            </p>
+                        }
+
+                        <p class="caterer-comment-text">
+                            @comment.Comment
+                        </p>
+
+                        <p class="package-review-date">
+                            @comment.CreatedAt.ToString("dd.MM.yyyy")
+                        </p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,140 @@
+@model Catering.Mvc.Models.CatererProfile
+
+@{
+    ViewData["Title"] = "My Caterer Profile";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">My Caterer Profile</h1>
+            <p class="stack-form-subtitle">
+                Manage your private editable company information. Users will only see your company name,
+                address, district, contact information and description.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Caretaker">Caterer Panel</a>
+            <span>/</span>
+            <span>My Profile</span>
+        </div>
+    </div>
+
+    <form asp-controller="CatererProfile" asp-action="MyProfile" method="post" class="stack-form-card">
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="stack-delete-warning"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Company Information</h2>
+
+            <div class="stack-field">
+                <label asp-for="CompanyName" class="stack-label">Catering Company Name</label>
+                <input asp-for="CompanyName" class="stack-input" placeholder="e.g. Ankara Elite Catering" />
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+
+            <div class="stack-field">
+                <label asp-for="Description" class="stack-label">Company Description</label>
+                <textarea asp-for="Description"
+                          class="stack-input stack-textarea"
+                          placeholder="Describe your catering company, event types, service style and specialties."></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Address and Location</h2>
+
+            <div class="custom-grid">
+                <div class="stack-field">
+                    <label asp-for="District" class="stack-label">District</label>
+                    <select asp-for="District" class="stack-input">
+                        <option value="">Select District</option>
+                        <option value="Çankaya">Çankaya</option>
+                        <option value="Keçiören">Keçiören</option>
+                        <option value="Yenimahalle">Yenimahalle</option>
+                        <option value="Mamak">Mamak</option>
+                        <option value="Etimesgut">Etimesgut</option>
+                        <option value="Sincan">Sincan</option>
+                        <option value="Altındağ">Altındağ</option>
+                        <option value="Gölbaşı">Gölbaşı</option>
+                        <option value="Pursaklar">Pursaklar</option>
+                        <option value="Akyurt">Akyurt</option>
+                        <option value="Kahramankazan">Kahramankazan</option>
+                    </select>
+                    <span asp-validation-for="District" class="text-danger"></span>
+                </div>
+
+                <div class="stack-field">
+                    <label asp-for="Address" class="stack-label">Full Address</label>
+                    <input asp-for="Address"
+                           class="stack-input"
+                           placeholder="e.g. Kızılay Mah. Atatürk Bulvarı No:10 Çankaya/Ankara" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="custom-grid">
+                <div class="stack-field">
+                    <label asp-for="Latitude" class="stack-label">Latitude</label>
+                    <input asp-for="Latitude"
+                           class="stack-input"
+                           type="number"
+                           step="0.000001"
+                           placeholder="39.920800" />
+                    <span asp-validation-for="Latitude" class="text-danger"></span>
+                </div>
+
+                <div class="stack-field">
+                    <label asp-for="Longitude" class="stack-label">Longitude</label>
+                    <input asp-for="Longitude"
+                           class="stack-input"
+                           type="number"
+                           step="0.000001"
+                           placeholder="32.854100" />
+                    <span asp-validation-for="Longitude" class="text-danger"></span>
+                </div>
+            </div>
+
+            <p class="stack-note">
+                Latitude and longitude are used internally for Google Maps distance checks. These values are not directly shown to users.
+            </p>
+        </div>
+
+        <div class="stack-form-divider"></div>
+
+        <div class="stack-form-section">
+            <h2 class="stack-section-title">Contact Information</h2>
+
+            <div class="custom-grid">
+                <div class="stack-field">
+                    <label asp-for="ContactEmail" class="stack-label">Contact Email</label>
+                    <input asp-for="ContactEmail" class="stack-input" placeholder="catering@example.com" />
+                    <span asp-validation-for="ContactEmail" class="text-danger"></span>
+                </div>
+
+                <div class="stack-field">
+                    <label asp-for="PhoneNumber" class="stack-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="stack-input" placeholder="+90 312 000 00 00" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stack-actions">
+            <button type="submit" class="stack-btn stack-btn-primary">Save Profile</button>
+
+            <a asp-controller="Dashboard" asp-action="Caretaker" class="stack-btn stack-btn-secondary">
+                Back to Panel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

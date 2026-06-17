@@ -1,0 +1,398 @@
+@model Catering.Mvc.Models.ViewModels.PackageBrowseViewModel
+
+@{
+    ViewData["Title"] = "Catering Packages";
+
+    var sortBy = ViewBag.SortBy as string ?? "recommended";
+    var currentPage = ViewBag.CurrentPage is int cp ? cp : 1;
+    var totalPages = ViewBag.TotalPages is int tp ? tp : 1;
+    var totalPackages = ViewBag.TotalPackages is int total ? total : 0;
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Event Catering Packages</h1>
+            <p class="stack-form-subtitle">
+                Discover trusted catering services for weddings, cocktail receptions, corporate meetings,
+                conferences and special celebrations. Compare packages by district, event type, price and service details.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>Catering Packages</span>
+        </div>
+    </div>
+
+    <div class="nearby-map-card">
+        <div class="nearby-map-info">
+            <p class="auth-side-mini">Location Based Catering Search</p>
+
+            <h2>Explore Caterers Around Your Event Location</h2>
+
+            <p>
+                Choose your event type, search by district, or allow location access to discover catering companies
+                around your event area. You can also browse all available packages at any time.
+            </p>
+
+            <div class="maps-status-box @(Model.IsGoogleMapsConfigured ? "maps-status-ok" : "maps-status-warning")">
+                @Model.GoogleMapsMessage
+            </div>
+        </div>
+
+        <div class="nearby-map-visual">
+            <div class="map-pin user-pin">You</div>
+
+            @foreach (var package in Model.Packages.Take(4))
+            {
+                <div class="map-pin caterer-pin">
+                    @package.CatererName
+                </div>
+            }
+
+            <div class="map-grid-overlay"></div>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="Menu" asp-action="Index" class="nearby-filter-card" id="nearbyFilterForm">
+        <input type="hidden"
+               name="userLatitude"
+               id="userLatitude"
+               value="@(Model.IsLocationProvided ? Model.UserLatitude.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+
+        <input type="hidden"
+               name="userLongitude"
+               id="userLongitude"
+               value="@(Model.IsLocationProvided ? Model.UserLongitude.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" />
+
+        <input type="hidden" name="showAll" id="showAllInput" value="@Model.ShowAllPackages.ToString().ToLower()" />
+
+        <div class="stack-field">
+            <label class="stack-label">Search</label>
+            <input class="stack-input"
+                   type="text"
+                   name="search"
+                   value="@Model.Search"
+                   placeholder="Search wedding, gala, coffee break, company name..." />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">District</label>
+            <select class="stack-input" name="district">
+                <option value="">All Districts</option>
+
+                <option value="Altındağ" selected="@(Model.District == "Altındağ")">Altındağ</option>
+                <option value="Ayaş" selected="@(Model.District == "Ayaş")">Ayaş</option>
+                <option value="Bala" selected="@(Model.District == "Bala")">Bala</option>
+                <option value="Beypazarı" selected="@(Model.District == "Beypazarı")">Beypazarı</option>
+                <option value="Çamlıdere" selected="@(Model.District == "Çamlıdere")">Çamlıdere</option>
+                <option value="Çankaya" selected="@(Model.District == "Çankaya")">Çankaya</option>
+                <option value="Çubuk" selected="@(Model.District == "Çubuk")">Çubuk</option>
+                <option value="Elmadağ" selected="@(Model.District == "Elmadağ")">Elmadağ</option>
+                <option value="Etimesgut" selected="@(Model.District == "Etimesgut")">Etimesgut</option>
+                <option value="Evren" selected="@(Model.District == "Evren")">Evren</option>
+                <option value="Gölbaşı" selected="@(Model.District == "Gölbaşı")">Gölbaşı</option>
+                <option value="Güdül" selected="@(Model.District == "Güdül")">Güdül</option>
+                <option value="Haymana" selected="@(Model.District == "Haymana")">Haymana</option>
+                <option value="Kahramankazan" selected="@(Model.District == "Kahramankazan")">Kahramankazan</option>
+                <option value="Kalecik" selected="@(Model.District == "Kalecik")">Kalecik</option>
+                <option value="Keçiören" selected="@(Model.District == "Keçiören")">Keçiören</option>
+                <option value="Kızılcahamam" selected="@(Model.District == "Kızılcahamam")">Kızılcahamam</option>
+                <option value="Mamak" selected="@(Model.District == "Mamak")">Mamak</option>
+                <option value="Nallıhan" selected="@(Model.District == "Nallıhan")">Nallıhan</option>
+                <option value="Polatlı" selected="@(Model.District == "Polatlı")">Polatlı</option>
+                <option value="Pursaklar" selected="@(Model.District == "Pursaklar")">Pursaklar</option>
+                <option value="Sincan" selected="@(Model.District == "Sincan")">Sincan</option>
+                <option value="Şereflikoçhisar" selected="@(Model.District == "Şereflikoçhisar")">Şereflikoçhisar</option>
+                <option value="Yenimahalle" selected="@(Model.District == "Yenimahalle")">Yenimahalle</option>
+                <option value="Akyurt" selected="@(Model.District == "Akyurt")">Akyurt</option>
+            </select>
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Event Type</label>
+            <select class="stack-input" name="eventType">
+                <option value="">All Event Types</option>
+
+                <option value="Wedding Catering" selected="@(Model.EventType == "Wedding Catering")">Wedding Catering</option>
+                <option value="Engagement Events" selected="@(Model.EventType == "Engagement Events")">Engagement Events</option>
+                <option value="Cocktail Receptions" selected="@(Model.EventType == "Cocktail Receptions")">Cocktail Receptions</option>
+                <option value="Gala Dinners" selected="@(Model.EventType == "Gala Dinners")">Gala Dinners</option>
+                <option value="Graduation Events" selected="@(Model.EventType == "Graduation Events")">Graduation Events</option>
+                <option value="Private Celebrations" selected="@(Model.EventType == "Private Celebrations")">Private Celebrations</option>
+
+                <option value="Conference Catering" selected="@(Model.EventType == "Conference Catering")">Conference Catering</option>
+                <option value="Corporate Lunch" selected="@(Model.EventType == "Corporate Lunch")">Corporate Lunch</option>
+                <option value="Coffee Break Service" selected="@(Model.EventType == "Coffee Break Service")">Coffee Break Service</option>
+                <option value="Business Meetings" selected="@(Model.EventType == "Business Meetings")">Business Meetings</option>
+                <option value="Seminar Catering" selected="@(Model.EventType == "Seminar Catering")">Seminar Catering</option>
+                <option value="On-site Event Service" selected="@(Model.EventType == "On-site Event Service")">On-site Event Service</option>
+            </select>
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Sort By</label>
+            <select class="stack-input" name="sortBy">
+                <option value="recommended" selected="@(sortBy == "recommended")">Recommended</option>
+                <option value="highest-rated" selected="@(sortBy == "highest-rated")">Highest Rated</option>
+                <option value="price-low-high" selected="@(sortBy == "price-low-high")">Price: Low to High</option>
+                <option value="price-high-low" selected="@(sortBy == "price-high-low")">Price: High to Low</option>
+                <option value="nearest" selected="@(sortBy == "nearest")">Nearest First</option>
+            </select>
+        </div>
+
+        <div class="nearby-actions">
+            <button type="submit" class="stack-btn stack-btn-primary">
+                Search
+            </button>
+
+            <button type="button" class="stack-btn stack-btn-secondary" id="nearbyOnlyButton">
+                Show Nearby Caterers
+            </button>
+
+            <button type="button" class="stack-btn stack-btn-secondary" id="showAllButton">
+                Show All Packages
+            </button>
+
+            <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-secondary">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <div class="custom-empty-box mb-3">
+        @if (Model.IsLocationProvided && !Model.ShowAllPackages)
+        {
+            <span>Nearby caterers are shown based on your location. Use “Show All Packages” to browse every available caterer.</span>
+        }
+        else if (Model.ShowAllPackages)
+        {
+            <span>All packages are currently shown. You can narrow results by district, event type, search text or sorting.</span>
+        }
+        else
+        {
+            <span>Browse all available catering packages, or use “Show Nearby Caterers” to search around your location.</span>
+        }
+
+        <span class="ms-2">
+            Showing @Model.Packages.Count of @totalPackages packages.
+        </span>
+    </div>
+
+    <div class="location-message" id="locationMessage"></div>
+
+    @if (!Model.Packages.Any())
+    {
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">No catering packages found</h2>
+            <p class="custom-mini-text">
+                No packages match your current search. Try clearing filters or selecting another district or event type.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="nearby-package-grid">
+            @foreach (var item in Model.Packages)
+            {
+                <div class="nearby-package-card">
+                    <div class="nearby-package-image">
+                        @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" alt="@item.PackageName" />
+                        }
+                        else
+                        {
+                            <div class="nearby-image-placeholder">No Image</div>
+                        }
+
+                        <span class="event-type-pill">@item.EventType</span>
+                    </div>
+
+                    <div class="nearby-package-body">
+                        <div class="nearby-card-topline">
+                            <h3>@item.PackageName</h3>
+
+                            @if (item.DistanceKm.HasValue)
+                            {
+                                <span class="distance-pill">
+                                    @item.DistanceKm.Value.ToString("0.0") km
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="distance-pill muted-distance">
+                                    Distance unavailable
+                                </span>
+                            }
+                        </div>
+
+                        <p class="custom-mini-text mb-2">
+                            @item.EventType
+                        </p>
+
+                        <p class="custom-mini-text mb-2">
+                            <strong>Price / Guest:</strong> @item.PricePerGuest.ToString("0.00") TL
+                        </p>
+
+                        <p class="custom-mini-text mb-2">
+                            <strong>Guest Range:</strong> @item.MinimumGuestCount - @item.MaximumGuestCount guests
+                        </p>
+
+                        <div class="nearby-caterer-box">
+                            <strong>@item.CatererName</strong>
+                            <span>@item.CatererDistrict</span>
+
+                            @if (!string.IsNullOrWhiteSpace(item.CatererAddress))
+                            {
+                                <span>@item.CatererAddress</span>
+                            }
+
+                            @if (item.DurationMinutes.HasValue)
+                            {
+                                <span>@item.DurationMinutes.Value min estimated drive</span>
+                            }
+                        </div>
+
+                        @if (item.IsNearby)
+                        {
+                            <div class="nearby-badge">
+                                Nearby caterer
+                            </div>
+                        }
+
+                        <div class="stack-actions mt-3">
+                            <a asp-controller="Menu"
+                               asp-action="Details"
+                               asp-route-id="@item.MenuItemId"
+                               class="stack-btn stack-btn-primary custom-small-btn">
+                                View Package
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="eatopia-pagination">
+                @if (currentPage > 1)
+                {
+                    <a asp-controller="Menu"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-district="@Model.District"
+                       asp-route-eventType="@Model.EventType"
+                       asp-route-sortBy="@sortBy"
+                       asp-route-showAll="@Model.ShowAllPackages"
+                       asp-route-userLatitude="@(Model.IsLocationProvided ? Model.UserLatitude : null)"
+                       asp-route-userLongitude="@(Model.IsLocationProvided ? Model.UserLongitude : null)"
+                       asp-route-page="@(currentPage - 1)">
+                        Previous
+                    </a>
+                }
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    if (i == currentPage)
+                    {
+                        <span class="active-page">@i</span>
+                    }
+                    else
+                    {
+                        <a asp-controller="Menu"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-district="@Model.District"
+                           asp-route-eventType="@Model.EventType"
+                           asp-route-sortBy="@sortBy"
+                           asp-route-showAll="@Model.ShowAllPackages"
+                           asp-route-userLatitude="@(Model.IsLocationProvided ? Model.UserLatitude : null)"
+                           asp-route-userLongitude="@(Model.IsLocationProvided ? Model.UserLongitude : null)"
+                           asp-route-page="@i">
+                            @i
+                        </a>
+                    }
+                }
+
+                @if (currentPage < totalPages)
+                {
+                    <a asp-controller="Menu"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-district="@Model.District"
+                       asp-route-eventType="@Model.EventType"
+                       asp-route-sortBy="@sortBy"
+                       asp-route-showAll="@Model.ShowAllPackages"
+                       asp-route-userLatitude="@(Model.IsLocationProvided ? Model.UserLatitude : null)"
+                       asp-route-userLongitude="@(Model.IsLocationProvided ? Model.UserLongitude : null)"
+                       asp-route-page="@(currentPage + 1)">
+                        Next
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const showAllButton = document.getElementById("showAllButton");
+        const nearbyOnlyButton = document.getElementById("nearbyOnlyButton");
+        const locationMessage = document.getElementById("locationMessage");
+        const form = document.getElementById("nearbyFilterForm");
+        const latInput = document.getElementById("userLatitude");
+        const lngInput = document.getElementById("userLongitude");
+        const showAllInput = document.getElementById("showAllInput");
+
+        function requestLocationAndSubmit(showAllValue) {
+            if (!navigator.geolocation) {
+                locationMessage.textContent = "Geolocation is not supported by this browser.";
+                locationMessage.className = "location-message location-error";
+                return;
+            }
+
+            locationMessage.textContent = "Requesting your location...";
+            locationMessage.className = "location-message location-info";
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    latInput.value = position.coords.latitude;
+                    lngInput.value = position.coords.longitude;
+                    showAllInput.value = showAllValue ? "true" : "false";
+
+                    locationMessage.textContent = showAllValue
+                        ? "Location received. Showing all packages..."
+                        : "Location received. Showing nearby caterers...";
+
+                    locationMessage.className = "location-message location-success";
+
+                    form.submit();
+                },
+                function () {
+                    locationMessage.textContent = "Location permission was not granted. You can still search by district or show all packages.";
+                    locationMessage.className = "location-message location-error";
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        nearbyOnlyButton.addEventListener("click", function () {
+            requestLocationAndSubmit(false);
+        });
+
+        showAllButton.addEventListener("click", function () {
+            showAllInput.value = "true";
+            latInput.value = "";
+            lngInput.value = "";
+            form.submit();
+        });
+    </script>
+}

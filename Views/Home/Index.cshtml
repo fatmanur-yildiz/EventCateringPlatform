@@ -1,0 +1,99 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-section">
+    <div class="hero-left">
+        <h1>
+            A utopia <br />
+            <span class="accent">of flavor</span>
+        </h1>
+
+        <p>
+            Bring quality and taste to your weddings, cocktail receptions, and special events
+            with our expert caterers.
+        </p>
+
+        <div class="hero-buttons">
+            <a asp-controller="Menu" asp-action="Index" class="primary-btn">
+                Explore Nearby
+            </a>
+
+            <a asp-controller="Home" asp-action="About" class="secondary-btn">
+                Meet Caterers
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <div class="hero-circle animated-hero-circle">
+            <video autoplay muted loop playsinline preload="metadata" class="hero-video">
+                <source src="/videos/catering-hero.mp4" type="video/mp4" />
+            </video>
+        </div>
+    </div>
+</section>
+
+<section class="eatopia-moving-services">
+    <div class="eatopia-moving-services-mask">
+        <div class="eatopia-moving-services-track">
+            <span>Wedding</span>
+            <span>Cocktail</span>
+            <span>Engagement</span>
+            <span>Corporate Event</span>
+            <span>Conference</span>
+            <span>Coffee Break</span>
+            <span>Concert</span>
+            <span>Brunch</span>
+            <span>Gala Dinner</span>
+
+            <span>Wedding</span>
+            <span>Cocktail</span>
+            <span>Engagement</span>
+            <span>Corporate Event</span>
+            <span>Conference</span>
+            <span>Coffee Break</span>
+            <span>Concert</span>
+            <span>Brunch</span>
+            <span>Gala Dinner</span>
+        </div>
+    </div>
+</section>
+
+<section class="featured-section">
+    <h2 class="featured-title">Why Choose Eatopia Catering?</h2>
+
+    <div class="featured-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🍽️</div>
+            <h3>Event Packages</h3>
+            <p>
+                Tailored catering packages for weddings, cocktails, conferences, and special celebrations.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🧑‍🍳</div>
+            <h3>Expert Caterers</h3>
+            <p>
+                Discover trusted caterers with professional profiles, service areas, ratings, and customer feedback.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📍</div>
+            <h3>Find Caterers Near You</h3>
+            <p>
+                Explore nearby catering services and compare the best options for your event location.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h3>Customer Experiences</h3>
+            <p>
+                Use real customer reviews to find the most suitable and reliable catering service for your event.
+            </p>
+        </div>
+    </div>
+</section>

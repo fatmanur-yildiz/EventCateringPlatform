@@ -1,0 +1,187 @@
+@model IEnumerable<Catering.Mvc.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">My Orders</h1>
+            <p class="stack-form-subtitle">
+                Review your completed event catering orders, generated documents and purchased packages.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <span>/</span>
+            <span>My Orders</span>
+        </div>
+    </div>
+
+    @if (TempData["RatingMessage"] != null)
+    {
+        <div class="custom-empty-box mb-4">
+            @TempData["RatingMessage"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">No orders yet</h2>
+            <p class="custom-mini-text">
+                You have not completed any event catering orders yet.
+            </p>
+
+            <div class="stack-actions">
+                <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-primary">
+                    Browse Catering Packages
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="stack-form-card">
+            <h2 class="stack-section-title mb-4">Order History</h2>
+
+            @foreach (var order in Model)
+            {
+                <div class="custom-group-block">
+                    <div class="custom-group-header">
+                        <div>
+                            <div class="custom-group-topline">
+                                <h3 class="custom-group-title">Order #@order.Id</h3>
+                                <span class="custom-type-badge">@order.Status</span>
+                            </div>
+
+                            <p class="custom-group-meta mb-1">
+                                <strong>Date:</strong> @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                            </p>
+
+                            <p class="custom-group-meta mb-1">
+                                <strong>Total:</strong> @order.TotalPrice.ToString("0.00") TL
+                            </p>
+
+                            <p class="custom-group-meta mb-1">
+                                <strong>Agreement Approved:</strong> @(order.AgreementAccepted ? "Yes" : "No")
+                            </p>
+
+                            @if (order.AgreementAcceptedAt.HasValue)
+                            {
+                                <p class="custom-group-meta mb-1">
+                                    <strong>Agreement Date:</strong> @order.AgreementAcceptedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                </p>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(order.AgreementApprovalCode))
+                            {
+                                <p class="custom-group-meta mb-0">
+                                    <strong>Agreement Code:</strong> @order.AgreementApprovalCode
+                                </p>
+                            }
+
+                            <div class="stack-actions mt-3">
+    <a asp-controller="Document"
+       asp-action="ReceiptPdf"
+       asp-route-id="@order.Id"
+       target="_blank"
+       class="stack-btn stack-btn-secondary custom-small-btn">
+        Receipt PDF
+    </a>
+
+    <a asp-controller="Document"
+       asp-action="AgreementPdf"
+       asp-route-id="@order.Id"
+       target="_blank"
+       class="stack-btn stack-btn-primary custom-small-btn">
+        Agreement PDF
+    </a>
+
+    @if (order.Status == "Completed")
+    {
+        <a asp-controller="LiveCall"
+           asp-action="Room"
+           asp-route-orderId="@order.Id"
+           target="_blank"
+           class="stack-btn stack-btn-primary custom-small-btn">
+            Start Live Call
+        </a>
+    }
+</div>
+                        </div>
+                    </div>
+
+                    <div class="stack-form-divider my-4"></div>
+
+                    <div class="my-order-items">
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <div class="my-order-item">
+                                <div>
+                                    <h4 class="checkout-item-title">@item.MenuItemName</h4>
+
+                                    <p class="custom-mini-text mb-1">
+                                        Guest Count: <strong>@item.Quantity</strong>
+                                    </p>
+
+                                    <p class="custom-mini-text mb-1">
+                                        Unit Total Per Guest:
+                                        <strong>@item.UnitTotal.ToString("0.00") TL</strong>
+                                    </p>
+
+                                    @if (item.SelectedCustomizations != null && item.SelectedCustomizations.Any())
+                                    {
+                                        <ul class="checkout-custom-list">
+                                            @foreach (var customization in item.SelectedCustomizations)
+                                            {
+                                                <li>
+                                                    @customization.GroupName:
+                                                    @customization.OptionName
+
+                                                    @if (customization.GroupType == "Addition" && customization.Quantity > 1)
+                                                    {
+                                                        <span>x @customization.Quantity</span>
+                                                    }
+
+                                                    @if (customization.AdditionalPrice > 0)
+                                                    {
+                                                        <span>
+                                                            (+@((customization.AdditionalPrice * customization.Quantity).ToString("0.00")) TL / guest)
+                                                        </span>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <p class="custom-mini-text mb-0">
+                                            No package option selected.
+                                        </p>
+                                    }
+
+                                    @if (order.Status == "Completed")
+                                    {
+                                        <div class="stack-actions mt-2">
+                                            <a asp-controller="Rating"
+                                               asp-action="Create"
+                                               asp-route-orderItemId="@item.Id"
+                                               class="stack-btn stack-btn-primary custom-tiny-btn">
+                                                Rate Package & Caterer
+                                            </a>
+                                        </div>
+                                    }
+                                </div>
+
+                                <strong>@item.LineTotal.ToString("0.00") TL</strong>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

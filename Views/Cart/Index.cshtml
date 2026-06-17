@@ -1,0 +1,176 @@
+@model Catering.Mvc.Models.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "My Event Cart";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">My Event Cart</h1>
+            <p class="stack-form-subtitle">
+                Review selected catering packages, guest counts and package options before checkout.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Menu" asp-action="Index">Catering Packages</a>
+            <span>/</span>
+            <span>My Event Cart</span>
+        </div>
+    </div>
+
+    @if (TempData["CartSuccess"] != null)
+    {
+        <div class="custom-empty-box mb-4">
+            @TempData["CartSuccess"]
+        </div>
+    }
+
+    @if (Model.IsEmpty)
+    {
+        <div class="stack-form-card">
+            <h2 class="stack-section-title">Your event cart is empty</h2>
+            <p class="custom-mini-text">
+                You have not added any catering packages yet. Browse available event packages and add one for your organization.
+            </p>
+
+            <div class="stack-actions">
+                <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-primary">
+                    Browse Catering Packages
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="stack-form-card">
+            <div class="custom-top-row mb-4">
+                <div>
+                    <h2 class="stack-section-title mb-1">Selected Packages</h2>
+                    <p class="custom-mini-text mb-0">
+                        Total guest count: <strong>@Model.TotalQuantity</strong>
+                    </p>
+                </div>
+
+                <form asp-controller="Cart" asp-action="Clear" method="post"
+                      onsubmit="return confirm('Are you sure you want to clear your event cart?');">
+                    <button type="submit" class="stack-btn stack-delete-btn custom-small-btn">
+                        Clear Cart
+                    </button>
+                </form>
+            </div>
+
+            @foreach (var item in Model.Items)
+            {
+                <div class="custom-group-block">
+                    <div class="cart-item-row">
+                        <div class="cart-image-wrap">
+                            @if (!string.IsNullOrEmpty(item.MenuItemImagePath))
+                            {
+                                <img src="@item.MenuItemImagePath" alt="@item.MenuItemName" class="cart-image" />
+                            }
+                            else
+                            {
+                                <div class="stack-no-image">No Image</div>
+                            }
+                        </div>
+
+                        <div class="cart-info">
+                            <h3 class="custom-group-title">@item.MenuItemName</h3>
+
+                            <p class="custom-group-meta mb-1">
+                                <strong>Base Price Per Guest:</strong> @item.BasePrice.ToString("0.00") TL
+                            </p>
+
+                            @if (item.SelectedCustomizations.Any())
+                            {
+                                <div class="cart-customization-list">
+                                    <strong>Selected Package Options:</strong>
+
+                                    <ul>
+                                        @foreach (var customization in item.SelectedCustomizations)
+                                        {
+                                            <li>
+                                                @customization.GroupName:
+                                                @customization.OptionName
+
+                                                @if (customization.GroupType == "Addition" && customization.Quantity > 1)
+                                                {
+                                                    <span>x @customization.Quantity</span>
+                                                }
+
+                                                @if (customization.AdditionalPrice > 0)
+                                                {
+                                                    <span>(+@customization.LineAdditionalPrice.ToString("0.00") TL / guest)</span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="custom-group-meta mb-1">
+                                    No package option selected.
+                                </p>
+                            }
+
+                            <p class="custom-group-meta mb-1">
+                                <strong>Unit Total Per Guest:</strong> @item.UnitTotal.ToString("0.00") TL
+                            </p>
+
+                            <p class="custom-group-meta mb-0">
+                                <strong>Package Total:</strong> @item.LineTotal.ToString("0.00") TL
+                            </p>
+                        </div>
+
+                        <div class="cart-actions">
+                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="cart-quantity-form">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+
+                                <label class="stack-label">Guest Count</label>
+                                <input type="number"
+                                       name="quantity"
+                                       value="@item.Quantity"
+                                       min="1"
+                                       max="100000"
+                                       class="stack-input cart-quantity-input" />
+
+                                <button type="submit" class="stack-btn stack-btn-primary custom-tiny-btn mt-2">
+                                    Update
+                                </button>
+                            </form>
+
+                            <form asp-controller="Cart" asp-action="Remove" method="post"
+                                  onsubmit="return confirm('Remove this package from cart?');">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+
+                                <button type="submit" class="stack-btn stack-delete-btn custom-tiny-btn">
+                                    Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="cart-summary-box">
+                <div>
+                    <p class="custom-mini-text mb-1">Grand Total</p>
+                    <h2 class="cart-grand-total">@Model.GrandTotal.ToString("0.00") TL</h2>
+                </div>
+
+                <div class="stack-actions m-0">
+                    <a asp-controller="Menu" asp-action="Index" class="stack-btn stack-btn-secondary">
+                        Add More Packages
+                    </a>
+
+                    <a asp-controller="Cart" asp-action="Agreement" class="stack-btn stack-btn-primary">
+    Continue to Agreement
+</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

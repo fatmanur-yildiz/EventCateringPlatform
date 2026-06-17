@@ -1,0 +1,302 @@
+@model Catering.Mvc.Models.Order
+
+@{
+    ViewData["Title"] = "Live Call Room";
+
+    var orderId = ViewData["OrderId"]?.ToString() ?? "0";
+    var roomName = ViewData["RoomName"]?.ToString() ?? $"order-{orderId}";
+    var customerName = ViewData["CustomerName"]?.ToString() ?? "Customer";
+    var catererName = ViewData["CatererName"]?.ToString() ?? "Caterer";
+    var currentUserEmail = ViewData["CurrentUserEmail"]?.ToString() ?? "Unknown User";
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">Live Call Room</h1>
+            <p class="stack-form-subtitle">
+                Order-based live audio/video communication between the customer and the caterer.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Cart" asp-action="MyOrders">My Orders</a>
+            <span>/</span>
+            <span>Live Call</span>
+        </div>
+    </div>
+
+    <div class="live-call-shell">
+        <div class="live-call-info-card">
+            <p class="auth-side-mini">Order Communication</p>
+            <h2>Order #@Model.Id</h2>
+
+            <div class="live-call-meta">
+                <p><strong>Customer:</strong> @customerName</p>
+                <p><strong>Caterer:</strong> @catererName</p>
+                <p><strong>Current User:</strong> @currentUserEmail</p>
+                <p><strong>Room:</strong> @roomName</p>
+            </div>
+
+            <div class="maps-status-box maps-status-warning mt-3" id="callStatus">
+                Waiting for camera and microphone permission.
+            </div>
+        </div>
+
+        <div class="live-call-video-grid">
+            <div class="video-card">
+                <div class="video-label">You</div>
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+
+            <div class="video-card">
+                <div class="video-label">Other Side</div>
+                <video id="remoteVideo" autoplay playsinline></video>
+            </div>
+        </div>
+
+        <div class="live-call-controls">
+            <button type="button" class="stack-btn stack-btn-primary" id="startMediaButton">
+                Start Camera & Microphone
+            </button>
+
+            <button type="button" class="stack-btn stack-btn-secondary" id="startCallButton" disabled>
+                Start / Connect Call
+            </button>
+
+            <button type="button" class="stack-btn stack-btn-secondary" id="muteButton" disabled>
+                Mute Mic
+            </button>
+
+            <button type="button" class="stack-btn stack-btn-secondary" id="cameraButton" disabled>
+                Turn Off Camera
+            </button>
+
+            <button type="button" class="stack-btn stack-delete-btn" id="leaveButton">
+                Leave Call
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+
+    <script>
+        const roomName = "@roomName";
+
+        const localVideo = document.getElementById("localVideo");
+        const remoteVideo = document.getElementById("remoteVideo");
+
+        const startMediaButton = document.getElementById("startMediaButton");
+        const startCallButton = document.getElementById("startCallButton");
+        const muteButton = document.getElementById("muteButton");
+        const cameraButton = document.getElementById("cameraButton");
+        const leaveButton = document.getElementById("leaveButton");
+        const callStatus = document.getElementById("callStatus");
+
+        let localStream = null;
+        let peerConnection = null;
+        let isMuted = false;
+        let isCameraOff = false;
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/callHub")
+            .withAutomaticReconnect()
+            .build();
+
+        const rtcConfiguration = {
+            iceServers: [
+                { urls: "stun:stun.l.google.com:19302" }
+            ]
+        };
+
+        function setStatus(message, type = "info") {
+            callStatus.textContent = message;
+
+            callStatus.classList.remove("maps-status-ok");
+            callStatus.classList.remove("maps-status-warning");
+
+            if (type === "ok") {
+                callStatus.classList.add("maps-status-ok");
+            } else {
+                callStatus.classList.add("maps-status-warning");
+            }
+        }
+
+        function createPeerConnection() {
+            peerConnection = new RTCPeerConnection(rtcConfiguration);
+
+            peerConnection.ontrack = function (event) {
+                remoteVideo.srcObject = event.streams[0];
+                setStatus("Remote stream connected.", "ok");
+            };
+
+            peerConnection.onicecandidate = function (event) {
+                if (event.candidate) {
+                    connection.invoke(
+                        "SendIceCandidate",
+                        roomName,
+                        JSON.stringify(event.candidate)
+                    );
+                }
+            };
+
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                });
+            }
+        }
+
+        async function startSignalR() {
+            await connection.start();
+            await connection.invoke("JoinCallRoom", roomName);
+
+            setStatus("Connected to live call room. Start camera and microphone.", "ok");
+        }
+
+        connection.on("UserJoined", function () {
+            setStatus("The other side joined the room. You can start/connect the call.", "ok");
+        });
+
+        connection.on("UserLeft", function () {
+            setStatus("The other side left the call room.", "info");
+        });
+
+        connection.on("ReceiveOffer", async function (offerJson) {
+            if (!peerConnection) {
+                createPeerConnection();
+            }
+
+            const offer = JSON.parse(offerJson);
+
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+
+            await connection.invoke(
+                "SendAnswer",
+                roomName,
+                JSON.stringify(answer)
+            );
+
+            setStatus("Incoming call answered.", "ok");
+        });
+
+        connection.on("ReceiveAnswer", async function (answerJson) {
+            const answer = JSON.parse(answerJson);
+
+            if (peerConnection) {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+                setStatus("Call connected.", "ok");
+            }
+        });
+
+        connection.on("ReceiveIceCandidate", async function (candidateJson) {
+            const candidate = JSON.parse(candidateJson);
+
+            if (peerConnection) {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            }
+        });
+
+        startMediaButton.addEventListener("click", async function () {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: true
+                });
+
+                localVideo.srcObject = localStream;
+
+                createPeerConnection();
+
+                startMediaButton.disabled = true;
+                startCallButton.disabled = false;
+                muteButton.disabled = false;
+                cameraButton.disabled = false;
+
+                setStatus("Camera and microphone started. The other side can now join/connect.", "ok");
+            } catch (error) {
+                setStatus("Camera or microphone permission was not granted.");
+                console.error(error);
+            }
+        });
+
+        startCallButton.addEventListener("click", async function () {
+            if (!peerConnection) {
+                createPeerConnection();
+            }
+
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+
+            await connection.invoke(
+                "SendOffer",
+                roomName,
+                JSON.stringify(offer)
+            );
+
+            setStatus("Call invitation sent. Waiting for the other side.", "ok");
+        });
+
+        muteButton.addEventListener("click", function () {
+            if (!localStream) {
+                return;
+            }
+
+            const audioTrack = localStream.getAudioTracks()[0];
+
+            if (!audioTrack) {
+                return;
+            }
+
+            isMuted = !isMuted;
+            audioTrack.enabled = !isMuted;
+
+            muteButton.textContent = isMuted ? "Unmute Mic" : "Mute Mic";
+        });
+
+        cameraButton.addEventListener("click", function () {
+            if (!localStream) {
+                return;
+            }
+
+            const videoTrack = localStream.getVideoTracks()[0];
+
+            if (!videoTrack) {
+                return;
+            }
+
+            isCameraOff = !isCameraOff;
+            videoTrack.enabled = !isCameraOff;
+
+            cameraButton.textContent = isCameraOff ? "Turn On Camera" : "Turn Off Camera";
+        });
+
+        leaveButton.addEventListener("click", async function () {
+            try {
+                await connection.invoke("LeaveCallRoom", roomName);
+            } catch {
+                // ignored
+            }
+
+            if (peerConnection) {
+                peerConnection.close();
+            }
+
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+
+            window.history.back();
+        });
+
+        startSignalR().catch(function (error) {
+            console.error(error);
+            setStatus("Could not connect to live call room.");
+        });
+    </script>
+}

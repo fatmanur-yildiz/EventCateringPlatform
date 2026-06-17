@@ -1,0 +1,172 @@
+@model Catering.Mvc.Models.ViewModels.PaginatedList<Catering.Mvc.Models.SystemLog>
+
+@{
+    ViewData["Title"] = "Logs";
+
+    var logType = ViewData["LogType"] as string;
+    var userEmail = ViewData["UserEmail"] as string;
+    var startDate = ViewData["StartDate"] as string;
+    var endDate = ViewData["EndDate"] as string;
+}
+
+<div class="stack-form-page">
+    <div class="stack-form-header">
+        <div>
+            <h1 class="stack-form-title">System Logs</h1>
+            <p class="stack-form-subtitle">
+                Review important platform actions such as login events, order actions, payment records,
+                rating submissions, email activity, document generation and system errors.
+            </p>
+        </div>
+
+        <div class="stack-form-breadcrumb">
+            <a asp-controller="Dashboard" asp-action="Admin">Home</a>
+            <span>/</span>
+            <span>Logs</span>
+        </div>
+    </div>
+
+    <form method="get" asp-controller="Admin" asp-action="Logs" class="nearby-filter-card">
+        <div class="stack-field">
+            <label class="stack-label">Action Type</label>
+            <select class="stack-input" name="logType">
+                <option value="">All Actions</option>
+                <option value="Admin" selected="@(logType == "Admin")">Admin</option>
+                <option value="Auth" selected="@(logType == "Auth")">Auth</option>
+                <option value="Order" selected="@(logType == "Order")">Order</option>
+                <option value="Payment" selected="@(logType == "Payment")">Payment</option>
+                <option value="Rating" selected="@(logType == "Rating")">Rating</option>
+                <option value="Email" selected="@(logType == "Email")">Email</option>
+                <option value="PDF" selected="@(logType == "PDF")">PDF</option>
+                <option value="Error" selected="@(logType == "Error")">Error</option>
+                <option value="LiveCall" selected="@(logType == "LiveCall")">Live Call</option>
+            </select>
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">User Email</label>
+            <input class="stack-input"
+                   type="text"
+                   name="userEmail"
+                   value="@userEmail"
+                   placeholder="Search user email..." />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">Start Date</label>
+            <input class="stack-input"
+                   type="date"
+                   name="startDate"
+                   value="@startDate" />
+        </div>
+
+        <div class="stack-field">
+            <label class="stack-label">End Date</label>
+            <input class="stack-input"
+                   type="date"
+                   name="endDate"
+                   value="@endDate" />
+        </div>
+
+        <div class="nearby-actions">
+            <button type="submit" class="stack-btn stack-btn-primary">
+                Search
+            </button>
+
+            <a asp-controller="Admin" asp-action="Logs" class="stack-btn stack-btn-secondary">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <div class="soft-table admin-wide-table">
+        <table class="table table-bordered table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Action Type</th>
+                    <th>User Email</th>
+                    <th>Related Entity</th>
+                    <th>Entity ID</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (!Model.Items.Any())
+                {
+                    <tr>
+                        <td colspan="7">No logs found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@item.LogType</td>
+                            <td>@(item.UserEmail ?? "-")</td>
+                            <td>@(item.RelatedEntityType ?? "-")</td>
+                            <td>@(item.RelatedEntityId?.ToString() ?? "-")</td>
+                            <td class="admin-long-text">@item.Message</td>
+                            <td>Recorded</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="eatopia-pagination">
+            @if (Model.HasPreviousPage)
+            {
+                <a asp-controller="Admin"
+                   asp-action="Logs"
+                   asp-route-logType="@logType"
+                   asp-route-userEmail="@userEmail"
+                   asp-route-startDate="@startDate"
+                   asp-route-endDate="@endDate"
+                   asp-route-page="@(Model.PageIndex - 1)">
+                    Previous
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == Model.PageIndex)
+                {
+                    <span class="active-page">@i</span>
+                }
+                else
+                {
+                    <a asp-controller="Admin"
+                       asp-action="Logs"
+                       asp-route-logType="@logType"
+                       asp-route-userEmail="@userEmail"
+                       asp-route-startDate="@startDate"
+                       asp-route-endDate="@endDate"
+                       asp-route-page="@i">
+                        @i
+                    </a>
+                }
+            }
+
+            @if (Model.HasNextPage)
+            {
+                <a asp-controller="Admin"
+                   asp-action="Logs"
+                   asp-route-logType="@logType"
+                   asp-route-userEmail="@userEmail"
+                   asp-route-startDate="@startDate"
+                   asp-route-endDate="@endDate"
+                   asp-route-page="@(Model.PageIndex + 1)">
+                    Next
+                </a>
+            }
+        </div>
+    }
+</div>
